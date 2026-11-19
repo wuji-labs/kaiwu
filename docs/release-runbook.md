@@ -29,7 +29,9 @@ node scripts/release-web.mjs
 7. （可选）手动复核旧版本清理状态：`python scripts/cos-prune-releases.py`（见第 4 节）。
 
 **安装到本机**：`pwsh -File apps/website/public/install.ps1`。安装脚本会先把被后台服务锁住的 `kaiwu.exe` 改名挪开，robocopy 的重试次数也有上限。随后用 `kaiwu service restart`（0.2.22 起会确认守护进程已起来且版本一致，否则自动回滚服务脚本）。
-- 重启会结束开物后台及其会话进程树。如果要从开物会话里触发重启，必须把重启脚本放到会话进程树**之外**运行（例如用 `Win32_Process.Create` 启动），否则脚本会和会话一起被结束。
+- 重启会结束开物后台及其会话进程树。如果要从开物会话里触发重启，必须把重启脚本放到会话进程树**之外**运行（例如用 `Win32_Process.Create` 启动），否则脚本会和会话一起被结束。现成入口：`pwsh -File scripts/release/upgrade-local-detached.ps1`（默认延迟 120 秒，日志 `%LOCALAPPDATA%\kaiwu-upgrade-local.log`）。
+- COS 发布密钥（2026-11-05 轮换后）只授权 `releases/` 前缀的 PutObject：分片上传和桶根目录的安装脚本镜像都会被拒，`upload-release-to-cos.py` 已改成单次 PUT，镜像没权限时跳过。
+- 线上版本落后 main 很多时，从上一个发布提交切 hotfix 分支，只挑入修复后构建（0.2.31 就是这样发的），不要把 main 上未验证的积压改动一起发出去。
 
 **成员机**：`/tmp/kaiwu-upgrade.ps1` 经 SSH 逐个账户升级（`wujilabs1`、`wujilabs2`）。它只换程序文件；各账户的后台服务在该账户下次登录或执行 `kaiwu service restart` 后才换成新版。
 
