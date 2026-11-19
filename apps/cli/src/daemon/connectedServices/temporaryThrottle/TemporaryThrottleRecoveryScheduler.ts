@@ -32,6 +32,13 @@ export type TemporaryThrottleRecoveryIntent = Readonly<{
   maxAttempts: number;
   lastError: string | null;
   continuation: TemporaryThrottleContinuationIntent | null;
+  /**
+   * Automatic continuations already sent in the current chain. A continuation that is throttled
+   * again arrives with a fresh interrupted origin (and so a fresh fingerprint), which used to reset
+   * the per-intent budget and loop forever; the chain budget spans those occurrences.
+   */
+  chainCount: number;
+  lastContinuedAtMs: number | null;
 }>;
 
 type TemporaryThrottleRetryResult = Readonly<{
@@ -77,6 +84,11 @@ type EnableTemporaryThrottleRecoveryInput = Readonly<{
 const defaultMaxAttempts = 3;
 const defaultBaseBackoffMs = 1_000;
 const defaultMaxBackoffMs = 60_000;
+const defaultMaxChainContinuations = 3;
+const defaultChainWindowMs = 30 * 60_000;
+/** Minimum wait before the next automatic continuation of one chain (index = continuations already sent). */
+const chainMinDelayMs = [0, 2 * 60_000, 10 * 60_000] as const;
+const chainExhaustedError = 'temporary_throttle_continuation_chain_exhausted';
 
 function normalizeNonNegativeInteger(value: unknown): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value)) return null;
@@ -131,6 +143,10 @@ function normalizeIntent(value: unknown): TemporaryThrottleRecoveryIntent | null
   const resetAtMs = record.resetAtMs === null ? null : normalizeNonNegativeInteger(record.resetAtMs);
   const attemptCount = normalizeNonNegativeInteger(record.attemptCount);
   const maxAttempts = normalizeNonNegativeInteger(record.maxAttempts);
+  const chainCount = record.chainCount === undefined ? 0 : normalizeNonNegativeInteger(record.chainCount);
+  const lastContinuedAtMs = record.lastContinuedAtMs === undefined || record.lastContinuedAtMs === null
+    ? null
+    : normalizeNonNegativeInteger(record.lastContinuedAtMs);
   const lastError = record.lastError === null
     ? null
     : typeof record.lastError === 'string' && record.lastError.trim().length > 0
@@ -144,6 +160,7 @@ function normalizeIntent(value: unknown): TemporaryThrottleRecoveryIntent | null
     || resetAtMs === undefined
     || attemptCount === null
     || maxAttempts === null
+    || chainCount === null
   ) {
     return null;
   }
@@ -159,6 +176,8 @@ function normalizeIntent(value: unknown): TemporaryThrottleRecoveryIntent | null
     maxAttempts,
     lastError,
     continuation: normalizeContinuationIntent(record.continuation),
+    chainCount,
+    lastContinuedAtMs,
   };
 }
 
@@ -233,6 +252,8 @@ export class TemporaryThrottleRecoveryScheduler {
       maxAttempts: Math.max(1, Math.trunc(input.maxAttempts ?? defaultMaxAttempts)),
       lastError: null,
       continuation,
+      chainCount: 0,
+      lastContinuedAtMs: null,
     };
     const intent = await this.scheduler.upsertMerged({
       sessionId: input.sessionId,
@@ -250,7 +271,8 @@ export class TemporaryThrottleRecoveryScheduler {
     previous: TemporaryThrottleRecoveryIntent | null,
     next: TemporaryThrottleRecoveryIntent,
   ): TemporaryThrottleRecoveryIntent {
-    if (!previous || previous.issueFingerprint !== next.issueFingerprint) return next;
+    if (!previous) return next;
+    if (previous.issueFingerprint !== next.issueFingerprint) return this.continueChain(previous, next);
     if (previous.status === 'exhausted') return previous;
     if (previous.status === 'cancelled') return previous;
     if (previous.status === 'checking') return previous;
@@ -266,6 +288,39 @@ export class TemporaryThrottleRecoveryScheduler {
       resetAtMs: previousRetrySooner ? previous.resetAtMs : next.resetAtMs,
       nextRetryAtMs: previousRetrySooner ? previous.nextRetryAtMs : next.nextRetryAtMs,
       lastError: previous.lastError,
+    };
+  }
+
+  /**
+   * A new throttle occurrence (fresh origin) arriving shortly after an automatic continuation means
+   * the continuation itself was throttled. Carry the chain forward: escalate the wait, and once the
+   * chain budget is spent stop auto-continuing so the session surfaces "manual retry is required"
+   * instead of injecting resume prompts indefinitely.
+   */
+  private continueChain(
+    previous: TemporaryThrottleRecoveryIntent,
+    next: TemporaryThrottleRecoveryIntent,
+  ): TemporaryThrottleRecoveryIntent {
+    if (previous.status === 'waiting' || previous.status === 'checking') return next;
+    if (previous.lastContinuedAtMs === null) return next;
+    if (next.armedAtMs - previous.lastContinuedAtMs > defaultChainWindowMs) return next;
+    const chainCount = previous.chainCount;
+    if (chainCount >= defaultMaxChainContinuations) {
+      return {
+        ...next,
+        status: 'exhausted',
+        nextRetryAtMs: null,
+        chainCount,
+        lastContinuedAtMs: previous.lastContinuedAtMs,
+        lastError: chainExhaustedError,
+      };
+    }
+    const minDelayMs = chainMinDelayMs[Math.min(chainCount, chainMinDelayMs.length - 1)] ?? 0;
+    return {
+      ...next,
+      nextRetryAtMs: Math.max(next.nextRetryAtMs ?? next.armedAtMs, next.armedAtMs + minDelayMs),
+      chainCount,
+      lastContinuedAtMs: previous.lastContinuedAtMs,
     };
   }
 
@@ -359,6 +414,8 @@ export class TemporaryThrottleRecoveryScheduler {
           status: 'cancelled',
           nextRetryAtMs: null,
           lastError: null,
+          chainCount: intent.chainCount + 1,
+          lastContinuedAtMs: this.deps.nowMs(),
         },
       };
     }

@@ -170,6 +170,17 @@ export async function handleConnectedServiceRuntimeAuthFailure(input: Readonly<{
       retryAfterMs: decision.retryAfterMs,
       resetAtMs: decision.resetAtMs,
     });
+    if (recovery.status === 'exhausted') {
+      return {
+        status: 'temporary_retry_unavailable',
+        serviceId: decision.serviceId,
+        profileId: decision.profileId,
+        groupId: decision.groupId,
+        retryAfterMs: decision.retryAfterMs,
+        resetAtMs: decision.resetAtMs,
+        reason: 'manual_retry_required',
+      };
+    }
     return {
       status: 'temporary_retry_armed',
       serviceId: decision.serviceId,

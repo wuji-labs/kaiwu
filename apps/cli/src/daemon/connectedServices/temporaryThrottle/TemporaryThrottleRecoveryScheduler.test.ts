@@ -501,4 +501,94 @@ describe('TemporaryThrottleRecoveryScheduler', () => {
     expect(scheduler.read('session-1')).toBeNull();
   });
 
+  // 2026-11-19 regression: each automatic continuation is itself throttled again and arrives with a
+  // fresh interrupted origin id, so the per-intent attempt budget reset every cycle and the daemon
+  // injected "Continue where you left off" ~700 times over 11 hours. The budget must span the chain.
+  describe('continuation chain circuit breaker', () => {
+    const continuationFor = (origin: string) => ({
+      interruptedOriginId: origin,
+      resumePromptMode: 'standard' as const,
+      recoveryKind: 'temporary_throttle' as const,
+    });
+
+    it('stops auto-continuing after consecutive re-throttles with fresh origins and escalates the wait', async () => {
+      vi.useFakeTimers();
+      try {
+        const { TemporaryThrottleRecoveryScheduler } = await loadTemporaryThrottleModule();
+        let nowMs = 1_000;
+        const resume = vi.fn(async () => ({ status: 'continued' as const }));
+        const scheduler = new TemporaryThrottleRecoveryScheduler({ nowMs: () => nowMs, resume });
+
+        const delays: number[] = [];
+        for (let cycle = 1; cycle <= 3; cycle += 1) {
+          const armed = await scheduler.enable({
+            sessionId: 'session-1',
+            issueFingerprint: 'temporary-throttle:openai-codex:no-group:no-profile',
+            continuation: continuationFor(`origin-${cycle}`),
+          });
+          expect(armed.status).toBe('waiting');
+          const delayMs = (armed.nextRetryAtMs ?? 0) - nowMs;
+          delays.push(delayMs);
+          nowMs += delayMs;
+          await vi.advanceTimersByTimeAsync(delayMs);
+          expect(resume).toHaveBeenCalledTimes(cycle);
+        }
+        expect(delays[1]).toBeGreaterThan(delays[0]!);
+        expect(delays[2]).toBeGreaterThan(delays[1]!);
+
+        const fourth = await scheduler.enable({
+          sessionId: 'session-1',
+          issueFingerprint: 'temporary-throttle:openai-codex:no-group:no-profile',
+          continuation: continuationFor('origin-4'),
+        });
+        expect(fourth.status).toBe('exhausted');
+        expect(fourth.nextRetryAtMs).toBeNull();
+        await vi.advanceTimersByTimeAsync(60 * 60_000);
+        expect(resume).toHaveBeenCalledTimes(3);
+
+        // Further failures inside the window stay exhausted (no new auto-continuation).
+        nowMs += 60_000;
+        const fifth = await scheduler.enable({
+          sessionId: 'session-1',
+          issueFingerprint: 'temporary-throttle:openai-codex:no-group:no-profile',
+          continuation: continuationFor('origin-5'),
+        });
+        expect(fifth.status).toBe('exhausted');
+        expect(resume).toHaveBeenCalledTimes(3);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('starts a fresh chain once the previous continuation is older than the chain window', async () => {
+      vi.useFakeTimers();
+      try {
+        const { TemporaryThrottleRecoveryScheduler } = await loadTemporaryThrottleModule();
+        let nowMs = 1_000;
+        const resume = vi.fn(async () => ({ status: 'continued' as const }));
+        const scheduler = new TemporaryThrottleRecoveryScheduler({ nowMs: () => nowMs, resume });
+
+        const first = await scheduler.enable({
+          sessionId: 'session-1',
+          issueFingerprint: 'temporary-throttle:codex',
+          continuation: continuationFor('origin-1'),
+        });
+        const firstDelay = (first.nextRetryAtMs ?? 0) - nowMs;
+        nowMs += firstDelay;
+        await vi.advanceTimersByTimeAsync(firstDelay);
+        expect(resume).toHaveBeenCalledTimes(1);
+
+        nowMs += 2 * 60 * 60_000;
+        const later = await scheduler.enable({
+          sessionId: 'session-1',
+          issueFingerprint: 'temporary-throttle:codex',
+          continuation: continuationFor('origin-2'),
+        });
+        expect(later.status).toBe('waiting');
+        expect((later.nextRetryAtMs ?? 0) - nowMs).toBe(firstDelay);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+  });
 });

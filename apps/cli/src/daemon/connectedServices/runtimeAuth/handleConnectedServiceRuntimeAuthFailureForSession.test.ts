@@ -3688,6 +3688,47 @@ describe('handleConnectedServiceRuntimeAuthFailureForSession', () => {
     expect(switchAfterClassifiedFailure).not.toHaveBeenCalled();
   });
 
+  it('reports manual retry required once the temporary-throttle continuation chain is exhausted', async () => {
+    const switchAfterClassifiedFailure = vi.fn();
+    const enable = vi.fn(async () => ({
+      status: 'exhausted' as const,
+      nextRetryAtMs: null,
+      attemptCount: 0,
+    }));
+    const result = await handleConnectedServiceRuntimeAuthFailureForSession({
+      getChildren: () => [{
+        startedBy: 'daemon' as const,
+        happySessionId: 'sess_1',
+        pid: 123,
+        spawnOptions: {
+          directory: '/tmp/project',
+          connectedServices: {
+            v: 1 as const,
+            bindingsByServiceId: {
+              'openai-codex': {
+                source: 'connected' as const,
+                selection: 'group' as const,
+                profileId: 'primary',
+                groupId: 'main',
+              },
+            },
+          },
+        },
+      }],
+      switchCoordinator: { switchAfterClassifiedFailure },
+      temporaryThrottleRecovery: { enable },
+      sessionId: 'sess_1',
+      switchesThisTurn: 0,
+      classification: createTemporaryThrottleClassification({ resetsAtMs: 90_000 }),
+    } as Parameters<typeof handleConnectedServiceRuntimeAuthFailureForSession>[0]);
+
+    expect(result).toEqual(expect.objectContaining({
+      status: 'temporary_retry_unavailable',
+      reason: 'manual_retry_required',
+    }));
+    expect(switchAfterClassifiedFailure).not.toHaveBeenCalled();
+  });
+
   it('prefers the canonical active group profile from session environment during runtime recovery', async () => {
     const switchAfterClassifiedFailure = vi.fn(async () => ({
       status: 'switched' as const,
