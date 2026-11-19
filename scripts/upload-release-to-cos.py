@@ -81,7 +81,7 @@ def main():
     client, bucket = load_cos_client(str(env_file))
     print(f"Connected to COS bucket: {bucket}")
 
-    version = "0.2.30"
+    version = "0.2.31"
     cli_assets_dir = repo_root / "dist" / "release-assets" / "cli"
     website_public_dir = repo_root / "apps" / "website" / "public"
 
@@ -114,6 +114,12 @@ def main():
         (
             website_public_dir / "install.ps1",
             "releases/cli/install.ps1",
+            "text/plain; charset=utf-8",
+            "no-cache"
+        ),
+        (
+            website_public_dir / "install.sh",
+            "releases/cli/install.sh",
             "text/plain; charset=utf-8",
             "no-cache"
         ),
@@ -160,16 +166,27 @@ def main():
             'x-cos-meta-sha256': sha256,
         }
 
-        # Use upload_file for high throughput with automatic multipart support
-        client.upload_file(
-            Bucket=bucket,
-            Key=cos_key,
-            LocalFilePath=str(local_file),
-            ContentType=content_type,
-            CacheControl=cache_control,
-            Metadata=metadata,
-            MAXThread=10,
-        )
+        # The release key is least-privilege (PutObject only; multipart APIs are denied since the
+        # 2026-11-05 rotation), and every release asset is far below the 5 GB single-PUT limit.
+        # The sha256 metadata check below still verifies the stored object end to end.
+        # The key is also scoped to the releases/ prefix: root-level install-script aliases are
+        # convenience mirrors (installers resolve the version from releases/cli/latest.json), so a
+        # denied mirror is reported and skipped instead of aborting a release whose assets are live.
+        try:
+            with open(local_file, 'rb') as body:
+                client.put_object(
+                    Bucket=bucket,
+                    Key=cos_key,
+                    Body=body,
+                    ContentType=content_type,
+                    CacheControl=cache_control,
+                    Metadata=metadata,
+                )
+        except Exception as exc:
+            if cos_key.startswith('releases/') or 'AccessDenied' not in str(exc):
+                raise
+            print(f"  [WARN] Skipped mirror {cos_key}: release key has no write access outside releases/")
+            continue
 
         # Verification via head_object
         head = client.head_object(Bucket=bucket, Key=cos_key)

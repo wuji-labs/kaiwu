@@ -35,9 +35,9 @@ $KAIWU_SERVER_URL = if ($ServerUrl) {
 }
 
 $LATEST_METADATA_URL = "https://kaiwu-static.wujilabs.cn/releases/cli/latest.json"
-$DEFAULT_VERSION = "0.2.30"
+$DEFAULT_VERSION = "0.2.31"
 $DEFAULT_ARCHIVE_URL = "https://kaiwu-static.wujilabs.cn/releases/cli/$DEFAULT_VERSION/kaiwu-v$DEFAULT_VERSION-windows-x64.tar.gz"
-$DEFAULT_ARCHIVE_SHA256 = "d6dcae3e269038df636689333efea6b0d1f506f45c1100ab972aa05df8952a1b"
+$DEFAULT_ARCHIVE_SHA256 = "a59ff5055cd1dd8e4ebb40eaef6e509974ac243ed2ccee8320ced73a7d560ae9"
 
 function Write-Info {
     param([string]$Message)
