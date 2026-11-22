@@ -10808,6 +10808,7 @@ settingsSession: {
       kiroSubtitleExperimental: "CLI de Kiro (experimental)",
       customAcpSubtitleExperimental: "CLI de ACP personalizado (experimental)",
       grokSubtitleExperimental: "CLI de Grok Build (experimental)",
+      piSubtitle: "CLI de Pi",
       piSubtitleExperimental: "CLI de Pi (experimental)",
       copilotSubtitleExperimental: "GitHub Copilot CLI (en pruebas)",
       cursorSubtitleExperimental: "Cursor Agent CLI (en pruebas)",

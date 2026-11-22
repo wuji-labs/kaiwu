@@ -1250,14 +1250,11 @@ describe('settings', () => {
             expect(settingsDefaults.avatarStyle).toBe('meshGradientColumns');
             expect(settingsDefaults.alwaysShowContextSize).toBe(true);
             expect(settingsDefaults.backendEnabledByTargetKey).toMatchObject({
+                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'pi' })]: true,
                 [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'claude' })]: true,
                 [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'codex' })]: true,
-                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'opencode' })]: true,
                 [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'gemini' })]: true,
-                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'auggie' })]: true,
-                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'qwen' })]: true,
-                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'kimi' })]: true,
-                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'kilo' })]: true,
+                [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'customAcp' })]: true,
             });
             expect((settingsDefaults as any).profileEnabledById).toEqual({});
             expect((settingsDefaults as any).backendCliSourcePreferenceById).toEqual({});

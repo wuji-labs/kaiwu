@@ -5,6 +5,7 @@ import {
   type DirectSessionsProviderId,
 } from '@happier-dev/protocol';
 import { BUILT_IN_CATALOG_DEFINED_ACP_AGENTS } from '@/agent/acp/catalog';
+import { agent as pi } from '@/backends/pi';
 import { agent as claude } from '@/backends/claude';
 import { agent as codex } from '@/backends/codex';
 import { agent as gemini } from '@/backends/gemini';
@@ -46,6 +47,7 @@ import type {
 export type { AgentCatalogEntry, AgentChecklistContributions, CatalogAgentId, CliDetectSpec } from './types';
 
 export const AGENTS: Partial<Record<CatalogAgentId, AgentCatalogEntry>> = {
+  pi,
   claude,
   codex,
   gemini,

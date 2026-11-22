@@ -113,7 +113,7 @@ vi.mock('@/sync/domains/state/storage', async () => {
     getState: () => ({
       settings: { actionsSettingsV1: { v: 1, actions: {} } },
       sessions: {
-        s1: { id: 's1', metadata: { path: '/tmp/project', host: 'localhost' } },
+        s1: { id: 's1', metadata: { path: '/tmp/project', host: 'localhost', flavor: 'claude' } },
         s_acp: {
           id: 's_acp',
           metadata: {

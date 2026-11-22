@@ -41,6 +41,12 @@ const COMMAND_SURFACE_MANIFEST: readonly CliCommandSurfaceEntry[] = [
     allowTmux: false,
   },
   {
+    command: 'pi',
+    rootHelpLabel: 'kaiwu pi',
+    rootHelpDescription: '启动 Pi 模式',
+    allowTmux: true,
+  },
+  {
     command: 'claude',
     rootHelpLabel: 'kaiwu claude',
     rootHelpDescription: '启动 Claude 模式',

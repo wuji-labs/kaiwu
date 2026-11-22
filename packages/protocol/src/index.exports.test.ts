@@ -115,10 +115,10 @@ describe('protocol package root exports', () => {
 
     it('exports direct sessions daemon RPC schemas', () => {
         expect(typeof protocol.DirectSessionsProviderIdSchema?.safeParse).toBe('function');
-        expect(protocol.DirectSessionsProviderIdSchema.parse('codex')).toBe('codex');
-        expect(protocol.DirectSessionsProviderIdSchema.parse('claude')).toBe('claude');
-        expect(protocol.DirectSessionsProviderIdSchema.parse('opencode')).toBe('opencode');
         expect(protocol.DirectSessionsProviderIdSchema.parse('pi')).toBe('pi');
+        expect(protocol.DirectSessionsProviderIdSchema.parse('claude')).toBe('claude');
+        expect(protocol.DirectSessionsProviderIdSchema.parse('codex')).toBe('codex');
+        expect(protocol.DirectSessionsProviderIdSchema.options).toEqual(['pi', 'claude', 'codex']);
         expect(protocol.DirectSessionsSourceSchema.safeParse({ kind: 'piAgentDir' }).success).toBe(true);
         expect(protocol.DirectSessionsSourceSchema.safeParse({ kind: 'piAgentDir', agentDir: '/custom/.pi/agent' }).success).toBe(true);
         expect(protocol.DirectSessionsSourceSchema.safeParse({ kind: 'piAgentDir', agentDir: '' }).success).toBe(false);

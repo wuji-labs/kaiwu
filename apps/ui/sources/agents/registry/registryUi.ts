@@ -3,6 +3,7 @@ import type { UnistylesThemes } from 'react-native-unistyles';
 
 import { DEFAULT_AGENT_ID, type AgentId } from './registryCore';
 
+import { PI_UI } from '@/agents/providers/pi/ui';
 import { CLAUDE_UI } from '@/agents/providers/claude/ui';
 import { CODEX_UI } from '@/agents/providers/codex/ui';
 import { GEMINI_UI } from '@/agents/providers/gemini/ui';
@@ -39,6 +40,7 @@ export type AgentUiConfig = Readonly<{
 }>;
 
 export const AGENTS_UI: Readonly<Record<AgentId, AgentUiConfig>> = Object.freeze({
+    pi: PI_UI,
     claude: CLAUDE_UI,
     codex: CODEX_UI,
     gemini: GEMINI_UI,

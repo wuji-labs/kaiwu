@@ -10,6 +10,7 @@ function makeDetectCliSnapshot(): DetectCliSnapshot {
   return {
     path: '/usr/bin',
     clis: {
+      pi: makeUnavailableCliEntry(),
       claude: makeUnavailableCliEntry(),
       codex: makeUnavailableCliEntry(),
       gemini: makeUnavailableCliEntry(),

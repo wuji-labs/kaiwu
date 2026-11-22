@@ -38,6 +38,14 @@ import {
   type ExecutionRunConnectedServiceMaterializeResponseWire,
 } from './connectedServices/runsBridge/contract';
 import { resolveBrokerBridgeEffectiveSelection } from './connectedServices/broker/brokerBridgeEffectiveSelectionRegistry';
+import { CONNECTED_SERVICE_BROKER_LOADED_HANDSHAKE_PATH } from './connectedServices/broker/brokerBridgeCallSource';
+import {
+  BROKER_LOADED_STATUS_PATH,
+  BrokerLoadHandshakeRequestSchema,
+  BrokerLoadHandshakeStatusRequestSchema,
+  readBrokerLoadHandshakeObservation,
+  recordBrokerLoadHandshake,
+} from './connectedServices/broker/brokerLoadHandshakeRegistry';
 import {
   CONNECTED_SERVICE_BRIDGE_SELECTION_NOT_AUTHORIZED,
   ConnectedServiceCredentialRefreshError,
@@ -1610,6 +1618,50 @@ export function createDaemonControlApp({
       materializationKey: request.body.materializationKey,
     });
     return { ok: true as const, result: { released: result.released } };
+  });
+
+  typed.post(CONNECTED_SERVICE_BROKER_LOADED_HANDSHAKE_PATH, {
+    schema: {
+      body: BrokerLoadHandshakeRequestSchema,
+      response: {
+        200: z.object({ ok: z.literal(true), result: z.object({ acknowledged: z.literal(true) }) }),
+        401: authSchema401,
+      },
+    },
+    preHandler: requireBrokerRefreshAuth,
+  }, async (request) => {
+    recordBrokerLoadHandshake({
+      runtimeKind: request.body.runtimeKind,
+      selectionIdentity: request.body.selectionIdentity,
+      loadNonce: request.body.loadNonce,
+      providers: request.body.providers,
+      pluginVersion: request.body.pluginVersion,
+      processPid: request.body.processPid,
+    });
+    return { ok: true as const, result: { acknowledged: true as const } };
+  });
+
+  typed.post(BROKER_LOADED_STATUS_PATH, {
+    schema: {
+      body: BrokerLoadHandshakeStatusRequestSchema,
+      response: {
+        200: z.object({ ok: z.literal(true), observed: z.boolean() }),
+        401: authSchema401,
+      },
+    },
+    preHandler: requireAuth,
+  }, async (request) => {
+    const observation = readBrokerLoadHandshakeObservation({
+      runtimeKind: request.body.runtimeKind,
+      selectionIdentity: request.body.selectionIdentity,
+      loadNonce: request.body.loadNonce,
+      providers: request.body.providers,
+      pluginVersion: request.body.pluginVersion,
+    });
+    return {
+      ok: true as const,
+      observed: observation !== null,
+    };
   });
 
   // List all tracked sessions

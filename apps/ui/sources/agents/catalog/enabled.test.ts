@@ -47,16 +47,16 @@ describe('agents/enabled', () => {
     });
 
     it('returns enabled agent ids in display order', () => {
-        expect(getEnabledAgentIds({ backendEnabledByTargetKey: {} })).toEqual(['claude', 'codex', 'gemini', 'customAcp']);
+        expect(getEnabledAgentIds({ backendEnabledByTargetKey: {} })).toEqual(['pi', 'claude', 'codex', 'gemini', 'customAcp']);
         expect(getEnabledAgentIds({
             backendEnabledByTargetKey: {
                 [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'gemini' })]: false,
                 [buildBackendTargetKey({ kind: 'builtInAgent', agentId: 'codex' })]: false,
             },
-        })).toEqual(['claude', 'customAcp']);
+        })).toEqual(['pi', 'claude', 'customAcp']);
     });
 
     it('ignores unknown backend ids in the toggle map', () => {
-        expect(getEnabledAgentIds({ backendEnabledByTargetKey: { unknownAgent: false } })).toEqual(['claude', 'codex', 'gemini', 'customAcp']);
+        expect(getEnabledAgentIds({ backendEnabledByTargetKey: { unknownAgent: false } })).toEqual(['pi', 'claude', 'codex', 'gemini', 'customAcp']);
     });
 });

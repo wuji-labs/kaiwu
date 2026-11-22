@@ -85,6 +85,7 @@ describe('cli.codex capability (ACP)', () => {
           cliSnapshot: {
             path: process.env.PATH ?? null,
             clis: {
+              pi: makeUnavailableCliEntry(),
               claude: makeUnavailableCliEntry(),
               codex: { available: true, resolvedPath: resolvedCodexPath as string },
               gemini: makeUnavailableCliEntry(),

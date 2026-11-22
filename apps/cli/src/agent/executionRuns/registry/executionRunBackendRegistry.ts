@@ -1,3 +1,4 @@
+import { executionRunBackendFactory as pi } from '@/backends/pi/executionRuns/executionRunBackendFactory';
 import { executionRunBackendFactory as claude, resolveIsolation as claudeResolveIsolation } from '@/backends/claude/executionRuns/executionRunBackendFactory';
 import { executionRunBackendFactory as codex } from '@/backends/codex/executionRuns/executionRunBackendFactory';
 import { executionRunBackendFactory as gemini } from '@/backends/gemini/executionRuns/executionRunBackendFactory';
@@ -12,6 +13,7 @@ export type ExecutionRunBackendDescriptor = Readonly<{
 }>;
 
 const REGISTRY: Record<string, ExecutionRunBackendDescriptor> = {
+  pi: { factory: pi },
   claude: { factory: claude, resolveIsolation: claudeResolveIsolation },
   codex: { factory: codex },
   gemini: { factory: gemini },

@@ -1,13 +1,13 @@
 import type { AgentCore, AgentId } from './types.js';
 import { getProviderCliRuntimeSpec } from './providers/providerCliRuntime.js';
 
-export const DEFAULT_AGENT_ID: AgentId = 'claude';
+export const DEFAULT_AGENT_ID: AgentId = 'pi';
 
 /**
- * First-class Agents that Kaiwu surfaces and probes by default (集团核心三强).
+ * First-class Agents that Kaiwu surfaces and probes by default (pi / claude / codex / gemini).
  * The generic Custom ACP entry remains available for user-defined ACP backends.
  */
-export const DEFAULT_ACTIVE_AGENT_IDS = ['claude', 'codex', 'gemini'] as const;
+export const DEFAULT_ACTIVE_AGENT_IDS = ['pi', 'claude', 'codex', 'gemini'] as const;
 export type DefaultActiveAgentId = (typeof DEFAULT_ACTIVE_AGENT_IDS)[number];
 
 export function isDefaultActiveAgentId(agentId: AgentId): agentId is DefaultActiveAgentId {
@@ -23,6 +23,60 @@ function providerDetectKey(agentId: AgentId): string {
 }
 
 export const AGENTS_CORE = {
+    pi: {
+        id: 'pi',
+        cliSubcommand: 'pi',
+        detectKey: providerDetectKey('pi'),
+        flavorAliases: ['pi-coding-agent'],
+        cloudConnect: null,
+        connectedServices: {
+            supportedServiceIds: ['openai-codex', 'openai', 'claude-subscription', 'anthropic'],
+            sessionAuthSwitch: {
+                continuityMode: 'restart_same_home',
+                supportedTransitions: ['connected_to_connected'],
+                providerStateSharingRequired: {
+                    supportedTransitions: ['native_to_connected', 'connected_to_native', 'connected_to_connected'],
+                },
+            },
+            providerStateSharing: {
+                config: {
+                    supported: false,
+                    modes: ['isolated'],
+                    unavailableReason: 'not_implemented',
+                },
+                state: {
+                    supported: true,
+                    modes: ['isolated', 'shared'],
+                    sharedStatePrivacyRiskAcknowledgementRequired: true,
+                },
+            },
+            supportedKindsByServiceId: {
+                'openai-codex': ['oauth'],
+                openai: ['token'],
+                'claude-subscription': ['oauth', 'token'],
+                anthropic: ['token'],
+            },
+        },
+        resume: { vendorResume: 'supported', vendorResumeIdField: 'piSessionId' },
+        sessionStorage: { direct: true, persisted: true },
+        sessionCapabilities: {
+            sessionListing: 'unsupported',
+            sessionFork: { conversation: 'unsupported', fromMessage: 'unsupported' },
+            sessionRollback: { conversation: 'unsupported' },
+            usageLimitRecovery: { checkNow: 'supported' },
+        },
+        handoff: { vendorStateTransfer: 'unsupported' },
+        runtimeInput: {
+            inFlightSteerSupported: true,
+            terminalPromptInjectionSupported: false,
+        },
+        tools: { delivery: 'shell_bridge', support: 'experimental' },
+        media: {
+            acceptsImageInput: 'experimental',
+            emitsSessionMedia: EXPERIMENTAL_SESSION_MEDIA_OUTPUT,
+            nativeImageGeneration: NO_NATIVE_IMAGE_GENERATION,
+        },
+    },
     claude: {
         id: 'claude',
         cliSubcommand: 'claude',

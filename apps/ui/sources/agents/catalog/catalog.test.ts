@@ -8,7 +8,7 @@ describe('agents/catalog', () => {
     it('re-exports the UI-supported subset of shared agent ids', () => {
         expect(Array.from(SHARED_AGENT_IDS)).toEqual(expect.arrayContaining(Array.from(AGENT_IDS)));
         expect(AGENT_IDS.length).toBeLessThanOrEqual(SHARED_AGENT_IDS.length);
-        expect(DEFAULT_AGENT_ID).toBe('claude');
+        expect(DEFAULT_AGENT_ID).toBe('pi');
     });
 
     it('composes core + ui + behavior for known agents', () => {

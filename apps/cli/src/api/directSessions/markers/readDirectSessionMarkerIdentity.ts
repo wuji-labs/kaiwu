@@ -15,7 +15,7 @@ function readString(value: unknown): string | null {
 
 function readProviderId(value: unknown): DirectSessionsProviderId | null {
   const normalized = readString(value);
-  return normalized === 'claude' || normalized === 'codex'
+  return normalized === 'pi' || normalized === 'claude' || normalized === 'codex'
     ? normalized
     : null;
 }
@@ -49,9 +49,7 @@ export function readDirectSessionMarkerRemoteSessionId(
       ? 'codexSessionId'
       : providerId === 'claude'
         ? 'claudeSessionId'
-        : providerId === 'opencode'
-          ? 'opencodeSessionId'
-          : 'piSessionId'
+        : 'piSessionId'
   ]);
   if (legacyId) return legacyId;
 

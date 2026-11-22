@@ -11,7 +11,7 @@ const directBrowseModulePromise = import('./resolveDirectBrowseSourceOptions');
 describe('resolveDirectBrowseSourceOptions', () => {
     it('lists browse providers from registered provider behavior order', async () => {
         const { listDirectBrowseProviderIds } = await directBrowseModulePromise;
-        expect(listDirectBrowseProviderIds()).toEqual(['codex']);
+        expect(listDirectBrowseProviderIds()).toEqual(['pi', 'claude', 'codex']);
     });
 
     it('returns the codex user home and per-profile connected-service sources when codex profiles exist', async () => {

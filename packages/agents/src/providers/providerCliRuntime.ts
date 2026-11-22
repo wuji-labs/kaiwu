@@ -101,6 +101,23 @@ function powershellInstall(command: string): ProviderCliInstallCommand {
 }
 
 export const PROVIDER_CLI_RUNTIME_SPECS: Readonly<Record<AgentId, ProviderCliRuntimeSpec>> = {
+  pi: {
+    id: 'pi',
+    title: 'Pi Coding Agent CLI',
+    binaryName: 'pi',
+    knownCommandCandidates: null,
+    sourcePreferenceDefault: 'system-first',
+    managedInstall: {
+      kind: 'managed_package',
+      packageName: '@earendil-works/pi-coding-agent',
+      binaryName: 'pi',
+    },
+    manualInstallKind: 'command',
+    manualInstallRecipes: null,
+    acceptsJavaScriptFileOverride: false,
+    installGuideUrl: 'https://github.com/badlogic/pi-mono',
+    docsUrl: null,
+  },
   claude: {
     id: 'claude',
     title: 'Claude Code CLI',

@@ -6,6 +6,7 @@
     "model-and-engine-selection",
     "provider-authentication",
     "profiles",
+    "pi",
     "claude",
     "codex",
     "cursor",
@@ -18,7 +19,6 @@
     "augment",
     "kilo",
     "kiro",
-    "pi",
     "custom-acp",
     "provider-integrations",
     "feature-matrix"

@@ -1484,6 +1484,7 @@ export const ja: TranslationStructure = {
       kiroSubtitleExperimental: "Kiro CLI（実験）",
       customAcpSubtitleExperimental: "カスタム ACP CLI（実験）",
       grokSubtitleExperimental: "Grok Build CLI（実験）",
+      piSubtitle: "Pi コマンドライン",
       piSubtitleExperimental: "Pi CLI（実験）",
       copilotSubtitleExperimental: "GitHub Copilot CLI（実験的）",
       cursorSubtitleExperimental: "Cursor Agent CLI（実験）",

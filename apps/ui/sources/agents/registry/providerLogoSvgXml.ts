@@ -17,6 +17,18 @@ function monochrome(color: string, body: string, viewBox: string): string {
     return svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill="${color}">${body}</svg>`);
 }
 
+function piSvg(theme: Theme): string {
+    return monochrome(
+        theme.colors.text.primary,
+        `
+            <path fill-rule="evenodd" d="M165.29 165.29H517.36V400H400V517.36H282.65V634.72H165.29ZM282.65 282.65V400H400V282.65Z"/>
+            <path d="M517.36 400H634.72V634.72H517.36Z"/>
+        `,
+        // Crop to the actual mark bounds so it doesn't render tiny in small pickers.
+        '165.29 165.29 469.43 469.43',
+    );
+}
+
 function claudeSvg(theme: Theme): string {
     // Extracted from the official Claude logo SVG. (Logomark only, no wordmark.)
     // Source SVG contains a translate transform; we keep it to preserve exact geometry.
@@ -76,6 +88,7 @@ export function githubSvg(theme: Theme): string {
 }
 
 export const PROVIDER_LOGO_SVG_XML: Partial<Record<AgentId, AgentIconSvgXmlResolver>> = {
+    pi: piSvg,
     claude: claudeSvg,
     codex: codexSvg,
     customAcp: customAcpSvg,

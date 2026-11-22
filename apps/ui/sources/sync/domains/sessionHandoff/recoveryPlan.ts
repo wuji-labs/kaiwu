@@ -30,6 +30,7 @@ function resolveRecoveryAgentId(metadata: Metadata): AgentId | null {
     if (byFlavor) return byFlavor;
 
     if (readSessionMetadataRuntimeDescriptor(metadata, 'codex')) return 'codex';
+    if (readSessionMetadataRuntimeDescriptor(metadata, 'pi')) return 'pi';
     return null;
 }
 

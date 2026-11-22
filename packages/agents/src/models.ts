@@ -232,6 +232,13 @@ const GEMINI_STATIC_MODELS = Object.freeze([
 ] satisfies readonly AgentModelDescriptor[]);
 
 export const AGENT_MODEL_CONFIG: Readonly<Record<AgentId, AgentModelConfig>> = Object.freeze({
+  pi: {
+    supportsSelection: true,
+    supportsFreeform: true,
+    nonAcpApplyScope: 'next_prompt',
+    defaultMode: 'default',
+    allowedModes: ['default'],
+  },
   claude: {
     supportsSelection: true,
     supportsFreeform: true,

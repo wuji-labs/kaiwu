@@ -313,6 +313,14 @@ function resolveSourceKey(providerId: DirectSessionsProviderId, source: DirectSe
       const projectId = normalizeNullableString(source.projectId) ?? '';
       return `claudeConfig:${configDir}:${projectId}`;
     }
+    case 'pi': {
+      if (source.kind !== 'piAgentDir') return 'piAgentDir:invalid';
+      // Dedupe keys must survive equivalent path spellings (mixed separators, home
+      // syntax, trailing separators) or repeated linking mints a second session for
+      // one pi source — normalize with the canonical comparison owner.
+      const agentDir = normalizePathForComparison(source.agentDir) ?? '';
+      return `piAgentDir:${agentDir}`;
+    }
     default:
       return 'unknown';
   }
@@ -584,6 +592,9 @@ function buildDirectSessionMetadata(params: Readonly<{
       break;
     case 'claude':
       base.claudeSessionId = params.remoteSessionId;
+      break;
+    case 'pi':
+      base.piSessionId = params.remoteSessionId;
       break;
   }
 

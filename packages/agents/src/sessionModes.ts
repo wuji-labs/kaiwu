@@ -25,6 +25,7 @@ export type AgentSessionModeDescriptor = Readonly<{
  * - avoid duplicating “does this agent expose ACP modes?” logic across packages
  */
 export const AGENT_SESSION_MODE_DESCRIPTORS: Readonly<Record<AgentId, AgentSessionModeDescriptor>> = Object.freeze({
+  pi: { source: 'none', semantics: 'none', runtimeSwitch: 'none' },
   claude: { source: 'provider-native', semantics: 'agent-modes', runtimeSwitch: 'provider-native' },
   codex: { source: 'acp', semantics: 'policy-presets', runtimeSwitch: 'metadata-gating' },
   gemini: { source: 'none', semantics: 'none', runtimeSwitch: 'none' },
@@ -45,6 +46,7 @@ function descriptorToSessionModesKind(descriptor: AgentSessionModeDescriptor): A
 }
 
 export const AGENT_SESSION_MODES: Readonly<Record<AgentId, AgentSessionModesKind>> = Object.freeze({
+  pi: descriptorToSessionModesKind(AGENT_SESSION_MODE_DESCRIPTORS.pi),
   claude: descriptorToSessionModesKind(AGENT_SESSION_MODE_DESCRIPTORS.claude),
   codex: descriptorToSessionModesKind(AGENT_SESSION_MODE_DESCRIPTORS.codex),
   gemini: descriptorToSessionModesKind(AGENT_SESSION_MODE_DESCRIPTORS.gemini),

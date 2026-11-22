@@ -176,8 +176,8 @@ describe('DirectSessionsBrowseScreen', () => {
 
         expect(candidatesListSpy).toHaveBeenCalledWith({
             machineId: 'machine-1',
-            providerId: 'codex',
-            source: { kind: 'codexHome', home: 'user' },
+            providerId: 'pi',
+            source: { kind: 'piAgentDir' },
             limit: 50,
         });
 
@@ -291,8 +291,8 @@ describe('DirectSessionsBrowseScreen', () => {
 
         expect(candidatesListSpy).toHaveBeenCalledWith({
             machineId: 'machine-active',
-            providerId: 'codex',
-            source: { kind: 'codexHome', home: 'user' },
+            providerId: 'pi',
+            source: { kind: 'piAgentDir' },
             limit: 50,
         });
 
@@ -325,6 +325,13 @@ describe('DirectSessionsBrowseScreen', () => {
 
         const screen = await renderScreen(<DirectSessionsBrowseScreen />);
 
+        await flushHookEffects();
+
+        const providerDropdown = findDropdownMenuByTriggerTestId(screen, 'direct-session-provider-picker-trigger');
+        expect(providerDropdown).toBeTruthy();
+        await act(async () => {
+            await providerDropdown!.props?.onSelect?.('codex');
+        });
         await flushHookEffects();
 
         const searchInput = screen.findByTestId('direct-session-candidates-search-input');
@@ -363,14 +370,14 @@ describe('DirectSessionsBrowseScreen', () => {
             await act(async () => {
                 searchInput!.props.onChangeText('codex-hidden-session-9');
             });
-            expect(candidatesListSpy).toHaveBeenCalledTimes(1);
+            expect(candidatesListSpy).toHaveBeenCalledTimes(2);
 
             await act(async () => {
                 await vi.advanceTimersByTimeAsync(250);
             });
             await flushHookEffects();
 
-            expect(candidatesListSpy).toHaveBeenNthCalledWith(2, {
+            expect(candidatesListSpy).toHaveBeenNthCalledWith(3, {
                 machineId: 'machine-1',
                 providerId: 'codex',
                 source: { kind: 'codexHome', home: 'user' },
@@ -378,7 +385,7 @@ describe('DirectSessionsBrowseScreen', () => {
                 searchTerm: 'codex-hidden-session-9',
                 searchMode: 'fast',
             });
-            expect(candidatesListSpy).toHaveBeenNthCalledWith(3, {
+            expect(candidatesListSpy).toHaveBeenNthCalledWith(4, {
                 machineId: 'machine-1',
                 providerId: 'codex',
                 source: { kind: 'codexHome', home: 'user' },
@@ -430,6 +437,13 @@ describe('DirectSessionsBrowseScreen', () => {
 
         await flushHookEffects();
 
+        const providerDropdown = findDropdownMenuByTriggerTestId(screen, 'direct-session-provider-picker-trigger');
+        expect(providerDropdown).toBeTruthy();
+        await act(async () => {
+            await providerDropdown!.props?.onSelect?.('codex');
+        });
+        await flushHookEffects();
+
         const candidateItem = screen.findByTestId('direct-session-candidate:codex-session-1');
         expect(candidateItem).toBeTruthy();
 
@@ -453,6 +467,14 @@ describe('DirectSessionsBrowseScreen', () => {
         const screen = await renderScreen(<DirectSessionsBrowseScreen />);
         const tree = screen.tree;
 
+        await flushHookEffects();
+        candidatesListSpy.mockClear();
+
+        const providerDropdown = findDropdownMenuByTriggerTestId(screen, 'direct-session-provider-picker-trigger');
+        expect(providerDropdown).toBeTruthy();
+        await act(async () => {
+            await providerDropdown!.props?.onSelect?.('codex');
+        });
         await flushHookEffects();
         candidatesListSpy.mockClear();
 
@@ -529,8 +551,8 @@ describe('DirectSessionsBrowseScreen', () => {
 
         expect(candidatesListSpy).toHaveBeenLastCalledWith({
             machineId: 'machine-2',
-            providerId: 'codex',
-            source: { kind: 'codexHome', home: 'user' },
+            providerId: 'pi',
+            source: { kind: 'piAgentDir' },
             limit: 50,
         });
 
@@ -548,8 +570,8 @@ describe('DirectSessionsBrowseScreen', () => {
         expect(rerenderedMachineDropdown!.props?.selectedId).toBe('machine-1');
         expect(candidatesListSpy).toHaveBeenCalledWith({
             machineId: 'machine-1',
-            providerId: 'codex',
-            source: { kind: 'codexHome', home: 'user' },
+            providerId: 'pi',
+            source: { kind: 'piAgentDir' },
             limit: 50,
         });
     });

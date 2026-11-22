@@ -5,7 +5,7 @@ import {
   buildCodexRuntimeDescriptorProviderExtra,
   readCodexRuntimeDescriptorProviderExtra,
 } from './codexRuntimeDescriptorExtra.js';
-type SupportedRuntimeDescriptorProviderId = 'codex';
+type SupportedRuntimeDescriptorProviderId = 'codex' | 'pi';
 
 export type SessionMetadataConnectedServiceBinding = Readonly<
   | { source: 'native' }
@@ -33,6 +33,11 @@ type SharedRuntimeDescriptorByProviderId = {
     connectedServiceGroupId: string | null;
     homePath: string | null;
     sqliteHomePath: string | null;
+  }>;
+  pi: Readonly<{
+    providerId: 'pi';
+    vendorSessionId: string | null;
+    sessionFile: string | null;
   }>;
 };
 
@@ -163,8 +168,12 @@ export function readSessionMetadataRuntimeDescriptor(
 ): SharedRuntimeDescriptorByProviderId['codex'] | null;
 export function readSessionMetadataRuntimeDescriptor(
   metadata: unknown,
+  providerId: 'pi',
+): SharedRuntimeDescriptorByProviderId['pi'] | null;
+export function readSessionMetadataRuntimeDescriptor(
+  metadata: unknown,
   providerId: SupportedRuntimeDescriptorProviderId,
-  ): SharedRuntimeDescriptorByProviderId[SupportedRuntimeDescriptorProviderId] | null {
+): SharedRuntimeDescriptorByProviderId[SupportedRuntimeDescriptorProviderId] | null {
   const metadataRecord = asRecord(metadata);
   if (!metadataRecord) return null;
 
@@ -196,6 +205,15 @@ export function readSessionMetadataRuntimeDescriptor(
         connectedServiceGroupId: codexConnectedServiceFields.connectedServiceGroupId,
         homePath: codexConnectedServiceFields.homePath,
         sqliteHomePath: providerExtra?.sqliteHomePath ?? normalizeTrimmedString(rawProvider?.sqliteHomePath),
+      };
+    }
+    case 'pi': {
+      const descriptor = readAgentRuntimeDescriptorV1ForProvider(metadataRecord.agentRuntimeDescriptorV1, 'pi');
+      if (!descriptor) return null;
+      return {
+        providerId: 'pi',
+        vendorSessionId: normalizeTrimmedString(descriptor.provider.vendorSessionId),
+        sessionFile: normalizeTrimmedString(descriptor.provider.sessionFile),
       };
     }
   }

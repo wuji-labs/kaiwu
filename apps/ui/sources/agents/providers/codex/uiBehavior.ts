@@ -141,7 +141,7 @@ export const CODEX_UI_BEHAVIOR_OVERRIDE: AgentUiBehavior = {
     },
     directSessions: {
         browse: {
-            order: 10,
+            order: 30,
             getSourceOptions: ({ profile, settings }) => resolveCodexBrowseSourceOptions({ profile, settings }),
             resolveLockedSourceOption: ({ sourceOptions, agentOptionState }) => (
                 resolveCodexLockedBrowseSourceOption({ sourceOptions, agentOptionState })

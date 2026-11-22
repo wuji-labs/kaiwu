@@ -7,6 +7,7 @@ import { expandHomeDirPath } from '@happier-dev/cli-common/providers';
 import {
   resolveConfiguredClaudeConfigDir,
 } from '@/backends/claude/directSessions/resolveClaudeConfigDir';
+import { resolvePiAgentDir } from '@/backends/pi/directSessions/resolvePiAgentDir';
 
 type DirectSourceValidationResult =
   | Readonly<{ ok: true; source: DirectSessionsSource }>
@@ -61,6 +62,24 @@ export function validateDirectMachineSource(params: Readonly<{
         source: {
           ...source,
           configDir: configuredConfigDir,
+        },
+      };
+    }
+    case 'pi': {
+      if (source.kind !== 'piAgentDir') return err('provider/source mismatch');
+      const requestedAgentDir =
+        typeof source.agentDir === 'string' && source.agentDir.trim().length > 0
+          ? canonicalizePath(source.agentDir, env)
+          : null;
+      const configuredAgentDir = canonicalizePath(resolvePiAgentDir({ source: { kind: 'piAgentDir' }, env }), env);
+      if (requestedAgentDir && requestedAgentDir !== configuredAgentDir) {
+        return err('source agentDir override is not allowed');
+      }
+      return {
+        ok: true,
+        source: {
+          ...source,
+          agentDir: configuredAgentDir,
         },
       };
     }

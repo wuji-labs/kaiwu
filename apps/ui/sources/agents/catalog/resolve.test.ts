@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
+import { DEFAULT_AGENT_ID } from './catalog';
 import { resolveAgentIdOrDefault, resolveAgentIdForPermissionUi } from './resolve';
 
 describe('agents/resolve', () => {
@@ -19,7 +20,7 @@ describe('agents/resolve', () => {
     });
 
     it('falls back to default agent when no flavor or codex tool hint exists', () => {
-        expect(resolveAgentIdForPermissionUi({ flavor: null, toolName: 'Bash' })).toBe('claude');
-        expect(resolveAgentIdForPermissionUi({ flavor: undefined, toolName: '' })).toBe('claude');
+        expect(resolveAgentIdForPermissionUi({ flavor: null, toolName: 'Bash' })).toBe(DEFAULT_AGENT_ID);
+        expect(resolveAgentIdForPermissionUi({ flavor: undefined, toolName: '' })).toBe(DEFAULT_AGENT_ID);
     });
 });

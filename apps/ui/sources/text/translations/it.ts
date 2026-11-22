@@ -1501,6 +1501,7 @@ export const it: TranslationStructure = {
       kiroSubtitleExperimental: "Kiro CLI (sperimentale)",
       customAcpSubtitleExperimental: "CLI ACP personalizzata (sperimentale)",
       grokSubtitleExperimental: "Grok Build CLI (sperimentale)",
+      piSubtitle: "CLI di Pi",
       piSubtitleExperimental: "Pi CLI (sperimentale)",
       copilotSubtitleExperimental: "GitHub Copilot CLI (sperimentale)",
       cursorSubtitleExperimental: "Cursor Agent CLI (sperimentale)",

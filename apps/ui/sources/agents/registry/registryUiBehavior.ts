@@ -18,6 +18,7 @@ import type { Session } from '@/sync/domains/state/storageTypes';
 import type { NonSteerablePayloadReason } from '@/sync/domains/session/control/submitMode';
 import type { SessionSubagent } from '@/sync/domains/session/subagents/types';
 import type { GoalActionCapabilities } from '@/components/sessions/workState/goalActionVisibility';
+import { PI_UI_BEHAVIOR_OVERRIDE } from '@/agents/providers/pi/uiBehavior';
 import { CODEX_UI_BEHAVIOR_OVERRIDE } from '@/agents/providers/codex/uiBehavior';
 import { CLAUDE_UI_BEHAVIOR_OVERRIDE } from '@/agents/providers/claude/uiBehavior';
 import { CUSTOM_ACP_UI_BEHAVIOR_OVERRIDE } from '@/agents/providers/customAcp/uiBehavior';
@@ -333,6 +334,7 @@ function buildDefaultAgentUiBehavior(agentId: AgentId): AgentUiBehavior {
 }
 
 const AGENTS_UI_BEHAVIOR_OVERRIDES: Readonly<Partial<Record<AgentId, AgentUiBehavior>>> = Object.freeze({
+    pi: PI_UI_BEHAVIOR_OVERRIDE,
     claude: CLAUDE_UI_BEHAVIOR_OVERRIDE,
     codex: CODEX_UI_BEHAVIOR_OVERRIDE,
     customAcp: CUSTOM_ACP_UI_BEHAVIOR_OVERRIDE,

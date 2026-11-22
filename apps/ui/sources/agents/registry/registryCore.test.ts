@@ -21,7 +21,8 @@ import { buildAgentToolsUiConfig } from './buildAgentToolsUiConfig';
 describe('agents/registryCore', () => {
     it('exposes a stable list of agent ids', () => {
         expect(Array.isArray(AGENT_IDS)).toBe(true);
-        expect(AGENT_IDS.length).toBeGreaterThan(0);
+        expect(AGENT_IDS).toEqual(['pi', 'claude', 'codex', 'gemini', 'customAcp']);
+        expect(DEFAULT_AGENT_ID).toBe('pi');
         expect([...AGENT_IDS].sort()).toEqual([...SHARED_AGENT_IDS].sort());
     });
 
@@ -34,6 +35,8 @@ describe('agents/registryCore', () => {
     });
 
     it('resolves known flavors and aliases to canonical agent ids', () => {
+        expect(resolveAgentIdFromFlavor('pi')).toBe('pi');
+        expect(resolveAgentIdFromFlavor('pi-coding-agent')).toBe('pi');
         expect(resolveAgentIdFromFlavor('claude')).toBe('claude');
         expect(resolveAgentIdFromFlavor('codex')).toBe('codex');
         expect(resolveAgentIdFromFlavor('gemini')).toBe('gemini');
@@ -52,6 +55,7 @@ describe('agents/registryCore', () => {
 
     it('resolves agent ids from cli detect keys and handles malformed values', () => {
         const cases = [
+            { detectKey: 'pi', expected: 'pi' },
             { detectKey: 'claude', expected: 'claude' },
             { detectKey: 'codex', expected: 'codex' },
             { detectKey: 'custom-acp', expected: 'customAcp' },

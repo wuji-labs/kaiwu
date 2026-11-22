@@ -204,7 +204,7 @@ describe('parseSessionCreateSpawnOptions', () => {
     );
 
     expect(parsed.actionInput).toEqual(expect.objectContaining({
-      agentId: 'claude',
+      agentId: 'pi',
       sessionConfigOptionOverrides: {
         v: 1,
         updatedAt: 10,

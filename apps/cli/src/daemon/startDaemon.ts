@@ -295,6 +295,8 @@ import { ConnectedServiceAuthGroupGenerationConsumer } from './connectedServices
 import { createConnectedServiceCurrentGroupTruthNotifier } from './connectedServices/accountGroups/generation/createConnectedServiceCurrentGroupTruthNotifier';
 import {
   getBrokerBridgeEffectiveSelection,
+  isBrokerBridgeCurrentGroupTruthCompatible,
+  markBrokerBridgeEffectiveSelectionUnavailable,
 } from './connectedServices/broker/brokerBridgeEffectiveSelectionRegistry';
 import {
   reconcileConnectedServiceAuthGroupGenerationForRuntimeTarget,
@@ -7874,6 +7876,32 @@ export async function startDaemon(options: Readonly<{ takeover?: boolean }> = {}
 
       connectedServiceAuthGroupGenerationConsumer = new ConnectedServiceAuthGroupGenerationConsumer({
         notifyCurrentGroupTruth: createConnectedServiceCurrentGroupTruthNotifier({
+          applyRequestTimeBrokerCurrentTruth: async (input) => {
+            if (input.applicationOwnerId !== 'pi') return null;
+            const runtimeTarget = connectedServiceRuntimeRegistry.getBySessionId(input.sessionId);
+            const selectionIdentity = runtimeTarget?.brokerSelectionIdentity ?? null;
+            if (!selectionIdentity || input.isCurrent?.() === false) {
+              return { ok: false, errorCode: 'broker_selection_identity_unavailable' };
+            }
+            if (input.currentTruth.kind === 'current_auth_group_unavailable') {
+              markBrokerBridgeEffectiveSelectionUnavailable({
+                selectionIdentity,
+                serviceId: input.serviceId,
+                groupId: input.currentTruth.groupId,
+                unavailableReason: input.currentTruth.unavailableReason,
+              });
+              return { ok: true };
+            }
+            return isBrokerBridgeCurrentGroupTruthCompatible({
+              selectionIdentity,
+              serviceId: input.serviceId,
+              groupId: input.currentTruth.groupId,
+              generation: input.currentTruth.generation,
+              credentialRevision: input.currentTruth.credentialRevision,
+            })
+              ? { ok: true }
+              : { ok: false, errorCode: 'broker_current_truth_not_applied' };
+          },
           resolveTransport: async (sessionId) => {
             const transport = await resolveSessionTransportContext({ credentials, idOrPrefix: sessionId });
             return transport.ok ? transport : null;

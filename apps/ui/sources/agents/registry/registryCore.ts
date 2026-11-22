@@ -16,6 +16,7 @@ import {
     type VendorResumeIdField,
 } from '@happier-dev/agents';
 
+import { PI_CORE } from '@/agents/providers/pi/core';
 import { CLAUDE_CORE } from '@/agents/providers/claude/core';
 import { CODEX_CORE } from '@/agents/providers/codex/core';
 import { GEMINI_CORE } from '@/agents/providers/gemini/core';
@@ -201,6 +202,7 @@ export type AgentCoreConfig = Readonly<{
 }>;
 
 export const AGENTS_CORE = Object.freeze({
+    pi: PI_CORE,
     claude: CLAUDE_CORE,
     codex: CODEX_CORE,
     gemini: GEMINI_CORE,
@@ -241,6 +243,11 @@ export function resolveAgentIdFromConnectedServiceId(serviceId: string | null | 
     if (typeof serviceId !== 'string') return null;
     const normalized = serviceId.trim().toLowerCase();
     if (!normalized) return null;
+    for (const id of AGENT_IDS) {
+        if (!AGENTS_CORE[id].uiConnectedService.serviceId) continue;
+        const supportedServiceIds = AGENTS_CORE[id].connectedServices?.supportedServiceIds ?? [];
+        if (supportedServiceIds.some((svc) => typeof svc === 'string' && svc.toLowerCase() === normalized)) return id;
+    }
     for (const id of AGENT_IDS) {
         const supportedServiceIds = AGENTS_CORE[id].connectedServices?.supportedServiceIds ?? [];
         if (supportedServiceIds.some((svc) => typeof svc === 'string' && svc.toLowerCase() === normalized)) return id;

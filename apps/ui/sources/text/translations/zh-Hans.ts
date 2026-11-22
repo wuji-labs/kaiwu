@@ -10327,6 +10327,7 @@ settingsSession: {
       kiroSubtitleExperimental: "Kiro 命令行（实验）",
       customAcpSubtitleExperimental: "自定义 ACP 命令行（实验）",
       grokSubtitleExperimental: "Grok Build 命令行（实验）",
+      piSubtitle: "Pi 命令行",
       piSubtitleExperimental: "Pi 命令行（实验）",
       copilotSubtitleExperimental: "GitHub Copilot CLI（实验）",
       cursorSubtitleExperimental: "Cursor Agent CLI（实验）",

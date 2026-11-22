@@ -3,6 +3,7 @@ import type { AgentId } from '@/agents/registry/registryCore';
 
 import type { ProviderSettingsPlugin } from '../shared/providerSettingsPlugin';
 import { buildProviderSettingArtifactEntries } from './buildProviderSettingArtifactEntries';
+import { PI_PROVIDER_SETTINGS_PLUGIN } from '../pi/settings/plugin';
 import { CLAUDE_PROVIDER_SETTINGS_PLUGIN } from '../claude/settings/plugin';
 import { CODEX_PROVIDER_SETTINGS_PLUGIN } from '../codex/settings/plugin';
 import { GEMINI_PROVIDER_SETTINGS_PLUGIN } from '../gemini/settings/plugin';
@@ -128,6 +129,7 @@ export function assertProviderSettingsPluginsValid(plugins: readonly ProviderSet
 }
 
 export const PROVIDER_SETTINGS_PLUGINS = [
+    PI_PROVIDER_SETTINGS_PLUGIN,
     CLAUDE_PROVIDER_SETTINGS_PLUGIN,
     CODEX_PROVIDER_SETTINGS_PLUGIN,
     GEMINI_PROVIDER_SETTINGS_PLUGIN,

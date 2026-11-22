@@ -25,6 +25,14 @@ export type AgentAuthProbeConfig = Readonly<{
 }>;
 
 export const AGENT_AUTH_PROBE_CONFIG: Readonly<Record<AgentId, AgentAuthProbeConfig>> = Object.freeze({
+  pi: {
+    agentId: 'pi',
+    binaryNames: [getProviderCliRuntimeSpec('pi').binaryName],
+    statusCommand: null,
+    parser: 'piEnvOnly',
+    backgroundChecks: 'safe',
+    envVars: ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY'],
+  },
   claude: {
     agentId: 'claude',
     binaryNames: [getProviderCliRuntimeSpec('claude').binaryName],
