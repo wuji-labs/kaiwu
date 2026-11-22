@@ -288,6 +288,39 @@ describe('useNewSessionMachinePathState', () => {
         await hook.unmount();
     });
 
+    it('ranks favorite directories above recents so a pinned workspace keeps winning the default', async () => {
+        const hook = await renderMachinePathState({
+            machines: toMachines({ id: 'machine-online', metadata: { homeDir: 'C:\\Users\\test' }, active: true }),
+            recentMachinePaths: [{ machineId: 'machine-online', path: 'C:\\Users\\test' }],
+            favoriteDirectories: ['D:\\Projects\\qianyuan-wuji', '~/src/app'],
+            machineIdParam: null,
+            pathParam: null,
+        });
+
+        expect(hook.getCurrent().selectedPath).toBe('D:\\Projects\\qianyuan-wuji');
+        expect(hook.getCurrent().selectedPathSource).toBe('home');
+        expect(hook.getCurrent().getAutomaticPathCandidatesForMachine('machine-online')).toEqual([
+            'D:\\Projects\\qianyuan-wuji',
+            'C:\\Users\\test\\src\\app',
+            'C:\\Users\\test',
+        ]);
+
+        // A later session elsewhere must not dethrone the favorite.
+        await hook.rerender({
+            machines: toMachines({ id: 'machine-online', metadata: { homeDir: 'C:\\Users\\test' }, active: true }),
+            recentMachinePaths: [{ machineId: 'machine-online', path: 'E:\\scratch' }],
+            favoriteDirectories: ['D:\\Projects\\qianyuan-wuji'],
+            machineIdParam: null,
+            pathParam: null,
+        });
+        await act(async () => {
+            hook.getCurrent().setAutomaticPathForMachine('machine-online');
+        });
+        expect(hook.getCurrent().selectedPath).toBe('D:\\Projects\\qianyuan-wuji');
+
+        await hook.unmount();
+    });
+
     it('tracks a typed draft path separately from the committed selectedPath until the path is committed', async () => {
         const now = Date.now();
 

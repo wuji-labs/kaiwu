@@ -699,6 +699,7 @@ export function useNewSessionScreenModel(params?: Readonly<{ draftId?: string }>
     } = useNewSessionMachinePathState({
         machines,
         recentMachinePaths,
+        favoriteDirectories,
         sessions: sessionRecentPathEntries,
         machineIdParam: effectiveMachineIdParam,
         pathParam: effectivePathParam,

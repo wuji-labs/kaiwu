@@ -1,6 +1,7 @@
 import * as React from 'react';
 
 import { resolvePreferredMachineId } from '@/components/settings/pickers/resolvePreferredMachineId';
+import { resolveAbsolutePath } from '@/utils/path/pathUtils';
 import { normalizeOptionalParam } from '@/profileRouteParams';
 import type { Machine, Session } from '@/sync/domains/state/storageTypes';
 import { isMachineOnline } from '@/utils/sessions/machineUtils';
@@ -43,6 +44,8 @@ function normalizePathParam(raw: unknown): string {
 export function useNewSessionMachinePathState(params: Readonly<{
     machines: ReadonlyArray<Machine>;
     recentMachinePaths: unknown;
+    /** Pinned favorite directories; resolved against each machine's homeDir and ranked above recents. */
+    favoriteDirectories?: unknown;
     sessions?: ReadonlyArray<Session | string> | null | undefined;
     machineIdParam: unknown;
     pathParam: unknown;
@@ -90,11 +93,20 @@ export function useNewSessionMachinePathState(params: Readonly<{
         if (!machineId) return [];
         const recent = resolveRecentPathsForMachine(machineId);
         const machine = params.machines.find((m) => m.id === machineId);
+        const homeDir = typeof machine?.metadata?.homeDir === 'string' ? machine.metadata.homeDir : '';
+        // Favorites are the user's explicit "start here" pins: they outrank recents so a
+        // favorite keeps winning the default even after sessions run elsewhere. Shorthand
+        // entries (`~/repo`) resolve against this machine's homeDir; unresolvable entries
+        // are dropped rather than guessed.
+        const favorites = (Array.isArray(params.favoriteDirectories) ? params.favoriteDirectories : [])
+            .filter((entry): entry is string => typeof entry === 'string' && entry.trim().length > 0)
+            .map((entry) => resolveAbsolutePath(entry, homeDir || undefined));
         return uniquePaths([
+            ...favorites,
             ...recent,
-            typeof machine?.metadata?.homeDir === 'string' ? machine.metadata.homeDir : '',
+            homeDir,
         ]);
-    }, [params.machines, resolveRecentPathsForMachine]);
+    }, [params.favoriteDirectories, params.machines, resolveRecentPathsForMachine]);
 
     const getBestPathForMachine = React.useCallback((machineId: string | null): string => {
         return getAutomaticPathCandidatesForMachine(machineId)[0] ?? '';
