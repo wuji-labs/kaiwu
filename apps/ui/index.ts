@@ -48,6 +48,28 @@ const hasBackgroundTaskNativeModules = (): boolean => {
     return requireOptionalNativeModule('ExpoBackgroundTask') != null
         && requireOptionalNativeModule('ExpoTaskManager') != null;
 };
+// iOS: move exceptions swallowed by the patched RCTTurboModule (see drainNativeExceptionLog) into
+// reliability telemetry. Deferred so it never changes the module evaluation order of a launch.
+if (typeof document === 'undefined') {
+    setTimeout(() => {
+        try {
+            // Local shapes on purpose: a type-level import of 'react-native' here pulls its global
+            // timer typings into the whole program.
+            const { Platform, Settings } = require('react-native') as {
+                Platform: { OS: string };
+                Settings: { get: (key: string) => unknown; set: (values: Record<string, unknown>) => void };
+            };
+            if (Platform.OS !== 'ios') return;
+            const mod = require('./sources/sync/runtime/drainNativeExceptionLog') as {
+                drainNativeExceptionLog: (settings: { get: (key: string) => unknown; set: (values: Record<string, unknown>) => void }) => number;
+            };
+            mod.drainNativeExceptionLog(Settings);
+        } catch {
+            // telemetry only
+        }
+    }, 5_000);
+}
+
 if (typeof document === 'undefined' && hasBackgroundTaskNativeModules()) {
     // React Native defines `window` but never `document`: this is a native build.
     const mod = require('./sources/sync/background/installBackgroundSessionRefresh');
