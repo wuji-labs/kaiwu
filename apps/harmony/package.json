@@ -1,0 +1,20 @@
+{
+  "name": "kaiwu-harmony",
+  "version": "0.2.25",
+  "description": "无极开物 HarmonyOS NEXT 原生客户端",
+  "private": true,
+  "main": "",
+  "scripts": {
+    "build": "hvigorw assembleHap --mode module -p product=default -p buildMode=debug",
+    "build:release": "hvigorw assembleHap --mode module -p product=default -p buildMode=release",
+    "sync:dist": "node scripts/sync-web-dist.mjs"
+  },
+  "dependencies": {
+    "@ohos/hypium": "1.0.18"
+  },
+  "devDependencies": {
+    "@ohos/hvigor": "5.0.2",
+    "@ohos/hvigor-ohos-plugin": "5.0.2",
+    "typescript": "5.9.3"
+  }
+}

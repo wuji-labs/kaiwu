@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "无极开物鸿蒙原生客户端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "无极开物主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "无极开物"
+    },
+    {
+      "name": "loading_text",
+      "value": "无极开物正在启动…"
+    },
+    {
+      "name": "retry_text",
+      "value": "重新连接"
+    },
+    {
+      "name": "network_error_title",
+      "value": "网络连接异常"
+    },
+    {
+      "name": "network_error_desc",
+      "value": "无法连接至开物中继节点，请检查网络或稍后重试。"
+    }
+  ]
+}

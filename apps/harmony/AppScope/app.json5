@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "com.wujilabs.kaiwu",
+    "vendor": "wujilabs",
+    "versionCode": 1000001,
+    "versionName": "0.2.25",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}
