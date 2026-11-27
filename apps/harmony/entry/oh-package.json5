@@ -1,0 +1,9 @@
+{
+  "name": "entry",
+  "version": "0.2.25",
+  "description": "无极开物鸿蒙主入口模块",
+  "main": "",
+  "author": "WUJILabs",
+  "license": "Proprietary",
+  "dependencies": {}
+}

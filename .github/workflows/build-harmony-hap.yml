@@ -1,0 +1,203 @@
+name: BUILD — HarmonyOS HAP (Kaiwu)
+
+# Unsigned HarmonyOS NEXT HAP build for com.wujilabs.kaiwu (HarmonyOS 5.1.0 / API 18, compatible 5.0.0 / API 12).
+# Mirrors build-ios-unsigned.yml and build-android-apk.yml: downloads official HarmonyOS Command Line Tools,
+# verifies its SHA-256, aligns version against apps/ui/package.json, compiles via hvigorw, validates the
+# resulting HAP package metadata (pack.info + module.json + ets/modules.abc), and uploads the artifact.
+# Signing requires a Huawei AppGallery Connect HarmonyOS signing certificate (.p12/.cer/.p7b), which is not
+# yet provisioned in repository secrets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_mode:
+        description: HarmonyOS Hvigor buildMode (release or debug)
+        type: choice
+        options:
+          - release
+          - debug
+        default: release
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-harmony-hap-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  HARMONY_CLT_VERSION: 5.1.0.840
+  HARMONY_CLT_URL: https://repo.huaweicloud.com/openharmony/ohpm/5.1.0/commandline-tools-linux-x64-5.1.0.840.zip
+  HARMONY_CLT_SHA256: 1dcefa4741dc289277560b2802040e0c45b433898d8db453d711d5376e0478f1
+
+jobs:
+  build_harmony_hap:
+    name: Build HarmonyOS HAP (Unsigned)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+
+      - name: Cache HarmonyOS Command Line Tools
+        id: cache_clt
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: ~/ohos-clt-cache
+          key: harmony-clt-linux-x64-${{ env.HARMONY_CLT_VERSION }}
+
+      - name: Download and extract HarmonyOS Command Line Tools
+        run: |
+          set -euo pipefail
+          CACHE_DIR="$HOME/ohos-clt-cache"
+          ZIP_PATH="$CACHE_DIR/commandline-tools-linux-x64-${HARMONY_CLT_VERSION}.zip"
+          CLT_ROOT="$RUNNER_TEMP/ohos-clt"
+          mkdir -p "$CACHE_DIR" "$CLT_ROOT"
+
+          if [ ! -f "$ZIP_PATH" ]; then
+            echo "Downloading HarmonyOS CLT ${HARMONY_CLT_VERSION}..."
+            curl --retry 3 --retry-delay 5 --connect-timeout 30 --max-time 900 -fsSL "$HARMONY_CLT_URL" -o "$ZIP_PATH"
+          fi
+
+          echo "${HARMONY_CLT_SHA256}  ${ZIP_PATH}" | sha256sum -c -
+          unzip -q "$ZIP_PATH" -d "$CLT_ROOT"
+
+          CLT_DIR="$CLT_ROOT/command-line-tools"
+          if [ ! -x "$CLT_DIR/bin/hvigorw" ] || [ ! -x "$CLT_DIR/bin/ohpm" ]; then
+            echo "ERROR: Expected hvigorw and ohpm under $CLT_DIR/bin" >&2
+            ls -la "$CLT_ROOT"
+            exit 1
+          fi
+
+          echo "HARMONY_CLT_DIR=$CLT_DIR" >> "$GITHUB_ENV"
+          echo "DEVECO_SDK_HOME=$CLT_DIR/sdk" >> "$GITHUB_ENV"
+
+      - name: Verify toolchain and version alignment
+        id: version_meta
+        run: |
+          set -euo pipefail
+          "$HARMONY_CLT_DIR/bin/hvigorw" --version
+          "$HARMONY_CLT_DIR/bin/ohpm" -v
+
+          python3 - <<'PYEOF'
+          import json, os, re
+
+          def load_json5_simple(path):
+              text = open(path, encoding="utf-8").read()
+              text = re.sub(r"//.*", "", text)
+              return json.loads(text)
+
+          ui_pkg = json.load(open("apps/ui/package.json", encoding="utf-8"))
+          harmony_app = load_json5_simple("apps/harmony/AppScope/app.json5")["app"]
+
+          ui_version = ui_pkg["version"]
+          h_version = harmony_app["versionName"]
+          h_code = harmony_app["versionCode"]
+          h_bundle = harmony_app["bundleName"]
+
+          print(f"apps/ui version:      {ui_version}")
+          print(f"apps/harmony version: {h_version} (code={h_code}, bundle={h_bundle})")
+
+          if h_bundle != "com.wujilabs.kaiwu":
+              raise SystemExit(f"Unexpected bundleName: {h_bundle}")
+          if h_version != ui_version:
+              raise SystemExit(f"Version mismatch: apps/harmony ({h_version}) != apps/ui ({ui_version})")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"app_version={h_version}\n")
+              fh.write(f"version_code={h_code}\n")
+              fh.write(f"bundle_name={h_bundle}\n")
+          PYEOF
+
+      - name: Install OHPM dependencies
+        run: |
+          set -euo pipefail
+          cd apps/harmony
+          "$HARMONY_CLT_DIR/bin/ohpm" install --all
+
+      - name: Build HarmonyOS HAP
+        env:
+          BUILD_MODE: ${{ inputs.build_mode || 'release' }}
+        run: |
+          set -euo pipefail
+          cd apps/harmony
+          "$HARMONY_CLT_DIR/bin/hvigorw" assembleHap \
+            --mode module \
+            -p product=default \
+            -p buildMode="$BUILD_MODE" \
+            --no-daemon
+
+      - name: Locate and verify HAP artifact
+        id: locate_hap
+        env:
+          APP_VERSION: ${{ steps.version_meta.outputs.app_version }}
+          VERSION_CODE: ${{ steps.version_meta.outputs.version_code }}
+          BUILD_MODE: ${{ inputs.build_mode || 'release' }}
+        run: |
+          set -euo pipefail
+          RAW_HAP="apps/harmony/entry/build/default/outputs/default/entry-default-unsigned.hap"
+          PACK_INFO="apps/harmony/entry/build/default/outputs/default/pack.info"
+          if [ ! -f "$RAW_HAP" ]; then
+            echo "ERROR: Expected unsigned HAP not found at $RAW_HAP" >&2
+            find apps/harmony -name "*.hap" -o -name "pack.info" || true
+            exit 1
+          fi
+
+          OUT_DIR="$RUNNER_TEMP/harmony-artifact"
+          mkdir -p "$OUT_DIR"
+          HAP_NAME="kaiwu-${APP_VERSION}-unsigned.hap"
+          cp "$RAW_HAP" "$OUT_DIR/$HAP_NAME"
+          cp "$PACK_INFO" "$OUT_DIR/pack.info"
+
+          ls -lh "$OUT_DIR/$HAP_NAME" "$OUT_DIR/pack.info"
+          sha256sum "$OUT_DIR/$HAP_NAME"
+
+          echo "=== HAP Version Proof ==="
+          HAP_FILE="$OUT_DIR/$HAP_NAME" python3 - <<'PYEOF'
+          import json, os, zipfile
+
+          hap_path = os.environ["HAP_FILE"]
+          expected_ver = os.environ["APP_VERSION"]
+          expected_code = int(os.environ["VERSION_CODE"])
+          expected_mode = os.environ["BUILD_MODE"]
+
+          with zipfile.ZipFile(hap_path) as z:
+              names = set(z.namelist())
+              required = {"module.json", "pack.info", "ets/modules.abc", "resources.index"}
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit(f"HAP missing required entries: {missing}")
+
+              mod = json.loads(z.read("module.json").decode("utf-8"))
+              pack = json.loads(z.read("pack.info").decode("utf-8"))
+
+          app = mod["app"]
+          print(f"bundleName:        {app['bundleName']}")
+          print(f"versionName:       {app['versionName']}")
+          print(f"versionCode:       {app['versionCode']}")
+          print(f"buildMode:         {app['buildMode']}")
+          print(f"compileSdkType:    {app['compileSdkType']}")
+          print(f"compileSdkVersion: {app['compileSdkVersion']}")
+          print(f"minAPIVersion:     {app['minAPIVersion']}")
+          print(f"targetAPIVersion:  {app['targetAPIVersion']}")
+          print(f"entriesCount:      {len(names)}")
+          print(f"pack.info summary: {json.dumps(pack['summary']['app'], ensure_ascii=False)}")
+
+          assert app["bundleName"] == "com.wujilabs.kaiwu", app["bundleName"]
+          assert app["versionName"] == expected_ver, (app["versionName"], expected_ver)
+          assert app["versionCode"] == expected_code, (app["versionCode"], expected_code)
+          assert app["buildMode"] == expected_mode, (app["buildMode"], expected_mode)
+          assert app["compileSdkType"] == "HarmonyOS", app["compileSdkType"]
+          PYEOF
+
+          echo "artifact_dir=$OUT_DIR" >> "$GITHUB_OUTPUT"
+          echo "hap_name=$HAP_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload unsigned HAP artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kaiwu-harmony-unsigned
+          path: ${{ steps.locate_hap.outputs.artifact_dir }}
+          retention-days: 7

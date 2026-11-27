@@ -1,0 +1,11 @@
+{
+  "modelVersion": "5.1.0",
+  "name": "kaiwu-harmony",
+  "version": "0.2.25",
+  "description": "无极开物 HarmonyOS NEXT 原生客户端",
+  "main": "",
+  "author": "WUJILabs",
+  "license": "Proprietary",
+  "dependencies": {},
+  "devDependencies": {}
+}
