@@ -88,6 +88,17 @@
   .copy:hover{color:var(--ink)}
   .note{font-size:12.5px;color:var(--ink-3);margin-top:8px}
 
+  /* —— 新手快速上手引导（零前置环境） —— */
+  .guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+  .guide-step{padding:20px;border-radius:14px;border:1px solid var(--hair);background:rgba(244,241,236,.025);display:flex;flex-direction:column;gap:8px}
+  .guide-no{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--warm)}
+  .guide-step h3{font-size:15.5px;font-weight:600;line-height:1.4}
+  .guide-step p,.guide-step li{font-size:13px;color:var(--ink-2);line-height:1.65}
+  .guide-step ul{padding-left:16px;display:flex;flex-direction:column;gap:4px}
+  .guide-step code{font-family:var(--mono);font-size:12px;color:var(--ink);background:rgba(244,241,236,.06);padding:1px 5px;border-radius:5px}
+  .guide-tip{margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--hair-2);background:rgba(255,138,61,.06);font-size:13px;color:var(--ink-2);line-height:1.65}
+  .guide-tip strong{color:var(--ink)}
+
   footer{border-top:1px solid var(--hair);padding:32px 0 48px;font-size:13px;color:var(--ink-3)}
   footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   footer a:hover{color:var(--ink-2)}
@@ -103,6 +114,7 @@
     .meta{grid-column:2;text-align:left}
     .acts{grid-column:2;justify-content:flex-start;margin-top:10px}
     .row.is-current::before{left:-12px}
+    .guide-grid{grid-template-columns:1fr}
   }
   /* 浅色：与欢迎页浅色主题同一套（浅色星球、深色字标、黑底按钮） */
   @media (prefers-color-scheme: light){
@@ -111,6 +123,9 @@
       --planet:url(/download/assets/planet-light-2400.webp);--planet-s:url(/download/assets/planet-light-1200.webp)}
     .glyph{background:rgba(20,18,18,.05)}
     .code{background:rgba(20,18,18,.035)}
+    .guide-step{background:rgba(20,18,18,.02)}
+    .guide-step code{background:rgba(20,18,18,.06)}
+    .guide-tip{background:rgba(232,116,42,.07)}
     .btn:hover,.act.solid:hover{background:#000}
     .act:hover{background:rgba(20,18,18,.05);border-color:rgba(20,18,18,.26)}
     .eyebrow i{box-shadow:none}
@@ -123,9 +138,9 @@
 <div class="hero">
   <div class="planet" aria-hidden="true"></div>
   <div class="wrap" style="width:100%">
-    <header>
+      <header>
       <a href="/" aria-label="无极开物"><picture><source srcset="/download/assets/logotype-ink.png" media="(prefers-color-scheme: light)"><img src="/download/assets/logotype.png" alt="无极开物" width="231" height="43"></picture></a>
-      <nav><a href="/docs">文档</a><a href="/">打开网页版</a></nav>
+      <nav><a href="#quickstart">新手引导</a><a href="/docs">文档</a><a href="/">打开网页版</a></nav>
     </header>
     <div class="hero-body">
       <div class="eyebrow"><i></i>下载</div>
@@ -143,6 +158,42 @@
 </div>
 
 <main class="wrap" id="all">
+  <section id="quickstart">
+    <div class="sec-head"><h2>首次使用 · 3 步快速上手</h2><p>零编程基础、无预先开发环境的电脑也能直接跑通</p></div>
+    <div class="guide-tip">
+      <strong>团队成员直连提示：</strong>若管理员已向你发送专属「免登通行链接」（形如 <code>https://kaiwu.wujilabs.cn/kaiwu/connect#...</code>），<strong>直接点击链接即可在浏览器免密进入工作台，无需安装任何软件</strong>；如需桌面客户端，解压后将同一链接粘贴进「通行钥匙」框即可完成配对。
+    </div>
+    <div class="guide-grid">
+      <div class="guide-step">
+        <div class="guide-no">STEP 01 · 前置环境检查</div>
+        <h3>确认系统满足最简条件</h3>
+        <ul>
+          <li><strong>桌面端（推荐新手）</strong>：Windows 10 / 11（64 位）或 macOS 12+，<strong>无需预装 Node.js、Git 或 Python</strong>。</li>
+          <li>Windows 10 老系统若打开空白，请先安装微软内置组件 <strong>Edge WebView2 Runtime</strong>（Win11 已自带）。</li>
+          <li>使用命令行安装时如提示「禁止运行脚本」，在 PowerShell 执行 <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> 后重试。</li>
+        </ul>
+      </div>
+      <div class="guide-step">
+        <div class="guide-no">STEP 02 · 安装与获取通行钥匙</div>
+        <h3>解压安装并完成设备配对</h3>
+        <ul>
+          <li>点击上方按钮下载对应系统桌面版；Windows 解压 ZIP 后运行安装程序，macOS 拖入「应用程序」。</li>
+          <li><strong>已有专属席位</strong>：找管理员获取你的专属通行链接，粘贴到首页「通行钥匙」即可直连。</li>
+          <li><strong>本机独立使用</strong>：先在电脑运行命令行安装，启动后在「设置 → 远程连接」复制通行链接给手机或网页端使用。</li>
+        </ul>
+      </div>
+      <div class="guide-step">
+        <div class="guide-no">STEP 03 · 怎么确认装好了</div>
+        <h3>三条明确验收判据</h3>
+        <ul>
+          <li>打开 <code>kaiwu.wujilabs.cn</code> 或桌面端后，不再停在「通行钥匙」拦截页，直接进入工作台对话界面。</li>
+          <li>工作台左下角连接状态灯为<strong>在线绿点</strong>，发送「你好」可在几秒内收到回复。</li>
+          <li>命令行用户新开终端执行 <code>kaiwu --version</code>，能正常打印版本号即表示环境就绪。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section id="desktop" hidden>
     <div class="sec-head"><h2>桌面客户端</h2><p>在电脑上运行开物，连接你的手机与网页</p></div>
     <div class="row" data-p="desktop-windows">
