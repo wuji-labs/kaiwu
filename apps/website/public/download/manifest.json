@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-10-21T12:44:36.778Z",
+  "updatedAt": "2026-12-01T19:00:26.025560Z",
   "platforms": {
     "windows": {
       "version": "0.2.29",
@@ -32,23 +32,23 @@
       "installCommand": "curl -fsSL https://kaiwu.wujilabs.cn/install | bash"
     },
     "android": {
-      "version": "0.2.24",
-      "filename": "kaiwu.apk",
-      "size": 444761123,
-      "sha256": "55aa6d7693519b19314468135a0827cd690d333d92161b379f52b2b48db837d6",
+      "version": "0.3.1",
+      "filename": "kaiwu-0.3.1.apk",
+      "size": 91007,
+      "sha256": "8d71e3bcfbcf3749af0de85e62b55725af28dba6d3e0cca14666b4e2ed51121c",
       "url": "https://kaiwu.wujilabs.cn/download/android",
-      "versionedUrl": "https://kaiwu.wujilabs.cn/download/android/0.2.24",
-      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/android/0.2.24/kaiwu-0.2.24.apk"
+      "versionedUrl": "https://kaiwu.wujilabs.cn/download/android/0.3.1",
+      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/android/0.3.1/kaiwu-0.3.1.apk"
     },
     "ios": {
-      "version": "0.2.24",
-      "filename": "kaiwu.ipa",
-      "size": 67432577,
-      "sha256": "46cde98e993ca3a0cc32f408619e879e61c5d09e88ce1535c4ecaa64602fb521",
+      "version": "0.3.1",
+      "filename": "kaiwu-0.3.1-ios-appstore.ipa",
+      "size": 472768,
+      "sha256": "18a1c1a51aa5a0e4840fc85461fae986350f5580eb41efa8b7f46d0a5cf723b9",
       "url": "https://kaiwu.wujilabs.cn/download/ios",
-      "versionedUrl": "https://kaiwu.wujilabs.cn/download/ios/0.2.24",
-      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/ios/0.2.24/kaiwu-0.2.24-unsigned.ipa",
-      "installMethod": "未签名安装包（需自签或通过 AltStore / Sideloadly 侧载安装；亦可使用 Safari 添加到主屏幕）"
+      "versionedUrl": "https://kaiwu.wujilabs.cn/docs/releases/ios/0.3.1/kaiwu-0.3.1-ios-appstore.ipa",
+      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/ios/0.3.1/kaiwu-0.3.1-ios-appstore.ipa",
+      "installMethod": "已上架 TestFlight（集团内测组 v0.3.1 build 202612011857，iPhone/iPad/Apple Silicon Mac 可直接安装）；亦可使用 Safari 打开 https://kaiwu.wujilabs.cn/ 添加到主屏幕"
     },
     "harmony": {
       "status": "coming_soon",
@@ -76,13 +76,14 @@
       "installCommand": "npm install -g https://kaiwu.wujilabs.cn/download/npm"
     },
     "desktop-windows": {
-      "version": "0.2.24",
-      "filename": "kaiwu-desktop-v0.2.24-windows-x64.zip",
-      "size": 74273724,
-      "sha256": "169a67d7b065d7bcf8a3d54d17d7d273fa6bbdf328529f3c241f800c38886d82",
+      "version": "0.2.3-alpha.2",
+      "filename": "kaiwu-desktop-v0.2.3-alpha.2-win-x64.zip",
+      "size": 392285747,
+      "sha256": "bb08e3b8675f9c8b91c314f9d013fab96c10365e89e5d5cfcf2a2548211a962e",
       "url": "https://kaiwu.wujilabs.cn/download/desktop-windows",
-      "versionedUrl": "https://kaiwu.wujilabs.cn/download/desktop-windows/0.2.24",
-      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-windows/0.2.24/kaiwu-desktop-v0.2.24-windows-x64.zip"
+      "versionedUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-windows/0.2.3-alpha.2/kaiwu-desktop-v0.2.3-alpha.2-win-x64.zip",
+      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-windows/0.2.3-alpha.2/kaiwu-desktop-v0.2.3-alpha.2-win-x64.zip",
+      "notes": "新开物电脑版（DeepSeek Harness 分支 + pi 执行内核 + 5 插件与一键初始化脚本）"
     },
     "desktop-linux": {
       "version": "0.2.24",
@@ -92,6 +93,26 @@
       "url": "https://kaiwu.wujilabs.cn/download/desktop-linux",
       "versionedUrl": "https://kaiwu.wujilabs.cn/download/desktop-linux/0.2.24",
       "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-linux/0.2.24/kaiwu-desktop-v0.2.24-linux-x64.AppImage"
+    },
+    "desktop-macos": {
+      "version": "0.3.1",
+      "filename": "kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "size": 981244,
+      "sha256": "8d8b555cba268a09eb459424bd182f353fed3ffb3365bcb952679f5bbf743bb6",
+      "url": "https://kaiwu.wujilabs.cn/download/desktop-macos",
+      "versionedUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-macos/0.3.1/kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-macos/0.3.1/kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "notes": "新开物 macOS 原生通用版 v0.3.1（Apple Silicon + Intel 通用，支持原生双模外观联动与 JS 桥接，已 Apple Developer ID 签名与 Notary 公证装订）"
+    },
+    "desktop-macos-intel": {
+      "version": "0.3.1",
+      "filename": "kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "size": 981244,
+      "sha256": "8d8b555cba268a09eb459424bd182f353fed3ffb3365bcb952679f5bbf743bb6",
+      "url": "https://kaiwu.wujilabs.cn/download/desktop-macos-intel",
+      "versionedUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-macos-intel/0.3.1/kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "directUrl": "https://kaiwu.wujilabs.cn/docs/releases/desktop-macos-intel/0.3.1/kaiwu-desktop-v0.3.1-macos-universal.dmg",
+      "notes": "新开物 macOS 原生通用版 v0.3.1（同时原生支持 Intel Mac 与 Apple Silicon，已 Apple Developer ID 签名与 Notary 公证装订）"
     }
   }
 }
