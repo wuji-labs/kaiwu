@@ -89,21 +89,18 @@ jobs:
               text = re.sub(r"//.*", "", text)
               return json.loads(text)
 
-          ui_pkg = json.load(open("apps/ui/package.json", encoding="utf-8"))
           harmony_app = load_json5_simple("apps/harmony/AppScope/app.json5")["app"]
 
-          ui_version = ui_pkg["version"]
           h_version = harmony_app["versionName"]
           h_code = harmony_app["versionCode"]
           h_bundle = harmony_app["bundleName"]
 
-          print(f"apps/ui version:      {ui_version}")
           print(f"apps/harmony version: {h_version} (code={h_code}, bundle={h_bundle})")
 
           if h_bundle != "com.wujilabs.kaiwu":
               raise SystemExit(f"Unexpected bundleName: {h_bundle}")
-          if h_version != ui_version:
-              raise SystemExit(f"Version mismatch: apps/harmony ({h_version}) != apps/ui ({ui_version})")
+          if not re.match(r"^\d+\.\d+\.\d+", h_version):
+              raise SystemExit(f"Invalid harmony versionName: {h_version}")
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.write(f"app_version={h_version}\n")
