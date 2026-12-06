@@ -1,12 +1,13 @@
 {
   "name": "kaiwu-harmony",
-  "version": "0.2.25",
-  "description": "无极开物 HarmonyOS NEXT 原生客户端",
+  "version": "0.4.0",
+  "description": "无极开物 HarmonyOS NEXT 原生赋能客户端",
   "private": true,
   "main": "",
   "scripts": {
     "build": "hvigorw assembleHap --mode module -p product=default -p buildMode=debug",
     "build:release": "hvigorw assembleHap --mode module -p product=default -p buildMode=release",
+    "clean:rawfile": "node scripts/sync-web-dist.mjs --clean",
     "sync:dist": "node scripts/sync-web-dist.mjs"
   },
   "dependencies": {

@@ -1,97 +1,141 @@
-# 无极开物 · 鸿蒙原生客户端 (Kaiwu for HarmonyOS NEXT)
+<!-- Copyright (c) 2026 Qianyuan Zhizhong Group (WUJILabs) -->
+# 无极开物 · 鸿蒙原生赋能客户端 (Kaiwu for HarmonyOS NEXT v0.4.0)
 
-本工程为 **无极开物（Kaiwu）** 面向华为 **HarmonyOS NEXT（OpenHarmony 7.0 / API 26，微内核架构）** 的官方原生客户端工程。
-
----
-
-## 一、 背景与根因定性
-
-### 1. 为什么 Android 安装包（APK）在 Mate 80 Pro Max 上白屏？
-- **系统架构断层**：Mate 80 Pro Max 运行纯血鸿蒙（`HarmonyOS 7.0.0.109 SP6`，内核 `HongMeng Kernel 1.13.0`，`OpenHarmony 7.0`），彻底移除了 Linux 内核及 AOSP (Android) 兼容层。
-- **动态库（.so）缺失**：原开物 Android 端包含 30 余个基于 Android Bionic 编译的原生 C++ 动态库（`libhermes.so`、`libNitroModules.so`、`libVisionCamera.so` 等）。在鸿蒙的兼容沙箱中，Bionic 系统调用与 JNI 符号无法链接，导致 React Native 进程初始化阻塞。
-- **OTA 热更新阻塞**：开物原生端配置了 `checkAutomatically: "ON_LOAD"`，冷启动时阻塞式检查并下载 67MB JS 资产包，网络沙箱受阻引发无限白屏。
-
-### 2. 本工程解决方案（ArkUI + ArkWeb 原生架构）
-- **真正的原生鸿蒙包**：基于 OpenHarmony Stage 模型开发，产物为原生 `.hap` 包，完全兼容 Mate 80 Pro Max（Kirin 9030 Pro / HarmonyOS 7.0+）。
-- **零白屏启动体验**：由 ArkUI 编写原生启动屏（`Stack` 顶层覆盖），带「无极开物」品牌徽标、流体加载动效与实时加载进度。直到 Web 引擎首帧渲染完毕（`onPageEnd` / `progress >= 100`）才平滑淡出，彻底杜绝白屏。
-- **沉浸式避让**：监听系统 `windowAvoidArea`，自动避让 Mate 80 屏幕顶部居中挖孔/灵动区域与底部手势导航栏。
-- **手势后退拦截**：接管鸿蒙侧滑返回手势（`onBackPress`），支持应用内会话/页面后退，防止手势直接退出 App。
-- **双模运行能力**：
-  - **云端直连模式**：直连 `https://kaiwu.wujilabs.cn`，永远保持与集团最新中继节点及会话同步；
-  - **离线预置模式**：执行 `npm run sync:dist` 可将前端预编译包同步至 `resources/rawfile/`，支持完全离线无网启动。
+本工程为 **无极开物（Kaiwu）** 面向 **HarmonyOS NEXT（API 12–18 / HarmonyOS 5.0–5.1+ Stage 模型）** 的官方原生赋能壳工程（`com.wujilabs.kaiwu`）。
 
 ---
 
-## 二、 工程目录结构
+## 一、 v0.4.0 架构总览
 
+本版本彻底移除旧版未引用的冗余离线静态包负担（`rawfile/` 仅保留极简双色离线兜底页与清单），升级为与 iOS / Android 统一对齐的 **`window.__KAIWU_NATIVE__` v2 异步赋能壳架构**：
+
+| 模块 | 职责与核心能力 |
+|---|---|
+| `entryability/EntryAbility.ets` | Stage 生命周期、沉浸式全屏与挖孔安全区避让、`onNewWant` 深链/分享热接收、`onForeground`/`onBackground` 后台时长追踪、`KeyboardAvoidMode.RESIZE` + `keyboardHeightChange` 监听、`onConfigurationUpdate` 系统深浅色联动 |
+| `bridge/KaiwuNativeBridge.ets` | `javaScriptOnDocumentStart` + `onPageBegin` 双保险注入 `window.__KAIWU_NATIVE__`（`platform: 'harmony'`, `version: '0.4.0'`, `bridgeVersion: 2`），兼容 v1 同步入口并统一异步 Promise `invoke(method, params)` 与 `kaiwu:native-event` 事件派发 |
+| `services/OfflineCacheManager.ets` | 挂接 ArkWeb `.onInterceptRequest()`：磁盘缓存 `/assets/*` 与 `/plugins/*` 不可变静态资产（80MB / 600 项 LRU）、断网主帧自动降级至 `rawfile/offline-fallback.html`、支持 `offlineCache.status` / `offlineCache.clear` |
+| `services/WindowThemeService.ets` | 实时同步状态栏/导航栏底色与文字颜色（瓷白 `#F6F6F3` / 曜石 `#050507`），持久化主题偏好与主机列表 |
+| `services/HapticsService.ets` | `@kit.SensorServiceKit` `vibrator.startVibration` 触觉反馈（`impact` / `notification` / `selection`，支持 preset → time 优雅降级） |
+| `services/ScannerService.ets` | `@kit.ScanKit` `scanBarcode.startScanForResult` 二维码/条码扫码，识别 `kaiwu://` 与开物域名后自动路由 |
+| `services/BiometricService.ets` | `@kit.UserAuthenticationKit` `userAuth` 人脸 → 指纹 → 锁屏密码阶梯探测认证 |
+| `services/SecureStoreService.ets` | `@kit.AssetStoreKit` 关键资产存储优先，硬件服务不可用时平滑降级至私有沙箱 `@kit.ArkData` `preferences` |
+| `services/PushNotificationService.ets` | `@kit.PushKit` Token 注册 + `@kit.NotificationKit` 角标同步与审批分类交互按钮通知（批准 / 拒绝回跳） |
+| `services/LiveViewAdapter.ets` | `@kit.LiveViewKit` 实况窗 `start`/`update`/`end` 封装；未获实况窗权益或关闭时自动无缝降级为 `NotificationKit` `downloadTemplate` 持续进度通知 |
+| `services/AudioSessionService.ets` | `@kit.AudioKit` `AudioSessionManager` 音频焦点并发策略与蓝牙/有线耳机路由感知 |
+| `services/FileShareService.ets` | `@kit.ShareKit` `systemShare` 发起/接收系统分享、`@kit.CoreFileKit` `DocumentViewPicker` 保存 Blob/文件、`@kit.MediaLibraryKit` `PhotoViewPicker` & `@kit.CameraKit` `cameraPicker` 支持 Web 文件/相册/拍照多选 |
+| `services/ClipboardService.ets` | `@kit.BasicServicesKit` `pasteboard` + `@kit.ImageKit` 图片与文本剪贴板读写 |
+| `pages/Index.ets` | ArkWeb 安全加固（`MixedMode.None`）、30 秒 3 次渲染进程崩溃自愈 + 原生恢复视图、动态相机/麦克风授权、完整 `WebDownloadDelegate` 进度与导出、Cookie 持久化、原生主机连接抽屉与注销清数设置抽屉 |
+
+---
+
+## 二、 `window.__KAIWU_NATIVE__` v2 桥接协议
+
+- **元信息**：
+  - `platform`: `'harmony'`
+  - `version`: `'0.4.0'`
+  - `bridgeVersion`: `2`
+  - `capabilities`: `['haptics', 'theme', 'scanner', 'biometric', 'secureStore', 'push', 'liveActivity', 'audioSession', 'file', 'share', 'clipboard', 'offlineCache', 'deepLink', 'connectionSheet', 'settings']`
+- **v1 同步兼容方法**：`openConnectionSheet()`、`openSettings()`、`openScanner()`、`setTheme(mode)`、`showToast(msg)`、`log(level, msg)`
+- **v2 异步 Promise 方法**（`window.__KAIWU_NATIVE__.invoke(method, params)`）：
+  - `haptics.impact` / `haptics.notification` / `haptics.selection`
+  - `theme.set` / `theme.get`
+  - `scanner.scan`
+  - `biometric.authenticate`
+  - `secureStore.set` / `secureStore.get` / `secureStore.delete`
+  - `push.register` / `push.setBadge` / `push.showLocal`
+  - `liveActivity.start` / `liveActivity.update` / `liveActivity.end`
+  - `audioSession.configure` / `audioSession.status`
+  - `file.saveBlob` / `share.present`
+  - `clipboard.readImage` / `clipboard.writeImage` / `clipboard.readText` / `clipboard.writeText`
+  - `offlineCache.status` / `offlineCache.clear`
+  - `shell.openConnectionSheet` / `shell.openSettings` / `shell.getInfo`
+- **事件总线**：统一经 `window.addEventListener('kaiwu:native-event', handler)` 接收 `{ type, payload, platform, version, timestamp }`，涵盖 `theme.changed`、`deepLink`、`share.received`、`scanner.result`、`push.token`、`push.action`、`keyboard.heightChange`、`app.lifecycle`、`audioSession.routeChanged`、`download.progress`、`download.completed`、`render.recovered`。
+
+---
+
+## 三、 `rawfile/` 瘦身与离线降级
+
+`entry/src/main/resources/rawfile/` 仅保留 3 个最小化文件，杜绝数十 MB 陈旧 Web 资产白占 HAP 包体：
+
+- `.gitkeep`
+- `offline-fallback.html`（曜石 `#050507` / 瓷白 `#F6F6F3` 双色自适应、零外部依赖离线兜底与重试页）
+- `manifest.json`（离线壳与缓存策略清单）
+
+若旧工作目录中仍残留历史 `sync:dist` 导出的未追踪冗余文件，可执行：
+
+```powershell
+cd apps/harmony
+npm run clean:rawfile
 ```
+
+该脚本按白名单清理一切非保留文件并汇报释放的磁盘空间。
+
+---
+
+## 四、 工程目录结构
+
+```text
 apps/harmony/
-├── AppScope/                      # 全局应用配置
-│   ├── app.json5                  # 应用包名 (com.wujilabs.kaiwu)、版本号与图标声明
-│   └── resources/base/            # 应用级基础资源 (app_icon.png, string.json)
-├── entry/                         # 主功能模块
-│   ├── build-profile.json5        # 模块构建配置
-│   ├── hvigorfile.ts              # 模块自动化构建脚本
+├── AppScope/
+│   ├── app.json5                                 # bundleName: com.wujilabs.kaiwu, versionName: 0.4.0, versionCode: 4000000
+│   └── resources/base/
+├── entry/
+│   ├── build-profile.json5
+│   ├── oh-package.json5
 │   └── src/main/
-│       ├── module.json5           # 权限声明 (INTERNET, GET_NETWORK_INFO, MICROPHONE) 与能力配置
-│       ├── resources/             # 界面媒体与文字资源
-│       │   ├── base/media/        # 图标、启动 Splash 图
-│       │   └── rawfile/           # 离线 Web Bundle 资源（由 sync:dist 生成）
+│       ├── module.json5                          # 权限声明 + kaiwu:// / https 深链 + Share Kit 接收 skills
+│       ├── resources/
+│       │   ├── base/element/{color,string}.json  # 瓷白日间色系与权限文案
+│       │   ├── dark/element/color.json           # 深色模式自动切换曜石色系
+│       │   └── rawfile/{offline-fallback.html,manifest.json,.gitkeep}
 │       └── ets/
-│           ├── entryability/      # EntryAbility 生命周期、沉浸式全屏与安全区监听
-│           │   └── EntryAbility.ets
-│           └── pages/             # 主页面 (ArkUI Webview 容器、启动过渡屏、故障重试屏)
-│               └── Index.ets
-├── scripts/
-│   └── sync-web-dist.mjs          # 将 apps/ui/dist 离线资源同步至 rawfile 的脚本
-├── build-profile.json5            # 顶层 Hvigor 产物配置
-├── hvigorfile.ts                  # 顶层构建配置
-└── package.json                   # 依赖与快捷命令
+│           ├── entryability/EntryAbility.ets
+│           ├── bridge/KaiwuNativeBridge.ets
+│           ├── services/
+│           │   ├── AudioSessionService.ets
+│           │   ├── BiometricService.ets
+│           │   ├── ClipboardService.ets
+│           │   ├── FileShareService.ets
+│           │   ├── HapticsService.ets
+│           │   ├── LiveViewAdapter.ets
+│           │   ├── OfflineCacheManager.ets
+│           │   ├── PushNotificationService.ets
+│           │   ├── ScannerService.ets
+│           │   ├── SecureStoreService.ets
+│           │   └── WindowThemeService.ets
+│           └── pages/Index.ets
+├── scripts/sync-web-dist.mjs                     # 白名单 rawfile 清理工具
+├── build-profile.json5                           # HarmonyOS 5.0.0(12) ~ 5.1.0(18)
+└── package.json
 ```
 
 ---
 
-## 三、 构建与安装指引
+## 五、 构建与签名发版前置条件
 
-### 1. 环境准备
-- 安装 **DevEco Studio**（推荐 5.0 Release 或支持 HarmonyOS NEXT / OpenHarmony 7.0 的版本）；
-- 打开 DevEco Studio，选择 **Open Project**，打开目录：`D:\Projects\kaiwu\apps\harmony`。
+### 1. 本地调试构建（DevEco Studio / HarmonyOS CLT 5.1.0+）
+1. 使用 DevEco Studio 5.0+ 打开 `apps/harmony`，或使用 HarmonyOS Command Line Tools (`5.1.0.840+`)；
+2. 安装依赖并编译无签名 HAP：
+   ```powershell
+   cd apps/harmony
+   ohpm install --all
+   hvigorw assembleHap --mode module -p product=default -p buildMode=release --no-daemon
+   ```
+3. 真机调试安装（需先在 DevEco Studio `File → Project Structure → Signing Configs` 自动生成调试签名）：
+   ```powershell
+   hdc app install entry/build/default/outputs/default/entry-default-signed.hap
+   ```
 
-### 2. 离线资源打包（可选）
-若需要将 Web 资源直接打包进安装包（0 网络延迟启动）：
-```powershell
-cd D:\Projects\kaiwu
-yarn workspace @happier-dev/app web
-node apps/harmony/scripts/sync-web-dist.mjs
-```
+### 2. 生产签名与上架华为应用市场前置条件
+在推送至生产分发 / 启用全部系统级云端权益前，需在华为 **AppGallery Connect (AGC)** 控制台完成以下前置配置：
 
-### 3. 生成签名与打包
-1. 在 DevEco Studio 中打开：`File` → `Project Structure` → `Signing Configs`；
-2. 勾选 **Automatically generate signature**（自动生成调试证书与 profile 文件）；
-3. 确保你的 Mate 80 Pro Max 已开启 **开发者模式** 并连接电脑：
-   - 手机进入：`设置` → `关于本机` → 连续点击「软件版本」7 次进入开发者模式；
-   - 进入：`系统和更新` → `开发人员选项` → 开启「USB 调试」。
-4. 点击 DevEco Studio 菜单栏 **Build** → **Build Hap(s) / APP(s)** → **Build Hap(s)**。
-
-### 4. 命令行一键安装至手机
-编译生成的 `.hap` 位于：
-`apps/harmony/entry/build/default/outputs/default/entry-default-signed.hap`
-
-使用 OpenHarmony 开发工具链执行：
-```powershell
-hdc app install entry-default-signed.hap
-```
-安装完成后，在 Mate 80 桌面点击「无极开物」图标即可启动。
-
----
-
-## 四、 鸿蒙版本演进路线
-
-1. **第一阶段（当前）**：
-   - [x] ArkUI 原生骨架屏与启动动画容器（杜绝白屏）；
-   - [x] 沉浸式状态栏与挖孔避让适配；
-   - [x] 生产中继 `https://kaiwu.wujilabs.cn` 联调与离线缓存。
-2. **第二阶段**：
-   - [ ] 接入 `@ohos.notificationManager` 实现后台 Agent 任务完成原生横幅通知；
-   - [ ] 接入 `@ohos.multimedia.audio` 实现鸿蒙端原生高保真实时语音流交互；
-   - [ ] 接入 `@ohos.distributedHardware`（分布式软总线），支持手机开物与 WUJI 工作站本地会话的近场一键流转。
+1. **应用证书与 Profile 签名素材**：
+   - 在 AGC 创建应用 `com.wujilabs.kaiwu`，生成发布证书（`.cer`）、私钥库（`.p12`）与发布 Profile（`.p7b`），填入 CI Secrets 或 `build-profile.json5` 的 `signingConfigs`（切勿提交明文密钥入库）；
+2. **Push Kit 推送服务**：
+   - 在 AGC 开通「推送服务（Push Kit）」，并下载 `agconnect-services.json` 配置对应 `client_id` 至 `entry/src/main/module.json5` 的 `metadata`；未开通时 `push.register` 会优雅降级，本地通知仍可正常使用；
+3. **Live View Kit 实况窗权益**：
+   - 需在 AGC 提交实况窗场景权益申请；未申请或用户关闭系统开关时，`LiveViewAdapter` 会自动平滑降级为 `NotificationKit` `downloadTemplate` 进度通知；
+4. **App Linking 域名校验（可选增强）**：
+   - 在 `https://kaiwu.wujilabs.cn/.well-known/applinking.json` 部署 `appIdentifier`，实现浏览器/微信外链一步直达鸿蒙开物客户端；
+5. **版本对齐提醒**：
+   - 云端 CI 流水线（`.github/workflows/build-harmony-hap.yml`）会校验 `apps/harmony/AppScope/app.json5` 的 `versionName` 与 `apps/ui/package.json` 一致，合并发布前需保持主工程版本号同步。

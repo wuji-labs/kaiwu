@@ -26,7 +26,35 @@
     },
     {
       "name": "network_error_desc",
-      "value": "无法连接至开物中继节点，请检查网络或稍后重试。"
+      "value": "无法连接至开物服务节点，请检查网络状态或切换连接主机。"
+    },
+    {
+      "name": "perm_internet_reason",
+      "value": "用于连接无极开物服务节点并同步实时协作会话"
+    },
+    {
+      "name": "perm_network_info_reason",
+      "value": "用于监测网络连接状态以提供离线缓存与断线自动恢复"
+    },
+    {
+      "name": "perm_camera_reason",
+      "value": "用于扫描主机配对二维码、拍照上传附件及视觉协作"
+    },
+    {
+      "name": "perm_microphone_reason",
+      "value": "用于发起语音输入与实时语音协作对话"
+    },
+    {
+      "name": "perm_vibrate_reason",
+      "value": "用于提供触觉反馈以增强交互确认体验"
+    },
+    {
+      "name": "perm_biometric_reason",
+      "value": "用于通过人脸或指纹认证保护敏感操作与本地凭据"
+    },
+    {
+      "name": "perm_background_reason",
+      "value": "用于在切换后台期间维持任务进度通知与文件传输"
     }
   ]
 }

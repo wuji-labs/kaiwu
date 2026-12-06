@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Qianyuan Zhizhong Group (WUJILabs) -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <title>无极开物 · 离线模式</title>
+  <style>
+    :root {
+      --bg: #f6f6f3;
+      --surface: #ffffff;
+      --border: rgba(19, 17, 17, 0.1);
+      --text-primary: #131111;
+      --text-secondary: #5f5e5a;
+      --text-muted: #8f8e88;
+      --btn-primary-bg: #131111;
+      --btn-primary-fg: #f6f6f3;
+      --btn-secondary-bg: rgba(19, 17, 17, 0.05);
+      --btn-secondary-fg: #131111;
+      --badge-bg: rgba(19, 17, 17, 0.06);
+      --shadow: 0 12px 40px rgba(19, 17, 17, 0.06);
+      --accent-dot: #c96f2d;
+      --online-dot: #1f8a5b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #050507;
+        --surface: #111116;
+        --border: rgba(246, 246, 243, 0.11);
+        --text-primary: #f6f6f3;
+        --text-secondary: #a8a8a2;
+        --text-muted: #6f6f6a;
+        --btn-primary-bg: #f6f6f3;
+        --btn-primary-fg: #050507;
+        --btn-secondary-bg: rgba(246, 246, 243, 0.07);
+        --btn-secondary-fg: #f6f6f3;
+        --badge-bg: rgba(246, 246, 243, 0.08);
+        --shadow: 0 16px 48px rgba(0, 0, 0, 0.52);
+        --accent-dot: #e09145;
+        --online-dot: #38b87c;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #050507;
+      --surface: #111116;
+      --border: rgba(246, 246, 243, 0.11);
+      --text-primary: #f6f6f3;
+      --text-secondary: #a8a8a2;
+      --text-muted: #6f6f6a;
+      --btn-primary-bg: #f6f6f3;
+      --btn-primary-fg: #050507;
+      --btn-secondary-bg: rgba(246, 246, 243, 0.07);
+      --btn-secondary-fg: #f6f6f3;
+      --badge-bg: rgba(246, 246, 243, 0.08);
+      --shadow: 0 16px 48px rgba(0, 0, 0, 0.52);
+      --accent-dot: #e09145;
+      --online-dot: #38b87c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: "HarmonyOS Sans SC", "HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-dot);
+    }
+
+    .dot.online {
+      background: var(--online-dot);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .meta-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--btn-secondary-bg);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .row-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      height: 46px;
+      padding: 0 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+      opacity: 0.88;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-fg);
+    }
+
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-fg);
+      border: 1px solid var(--border);
+    }
+
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">开</span>
+        <span class="brand-name">无极开物</span>
+      </div>
+      <span class="status-pill" id="net-pill">
+        <span class="dot" id="net-dot"></span>
+        <span id="net-text">当前离线</span>
+      </span>
+    </div>
+
+    <h1 id="title">暂时无法连接开物服务</h1>
+    <p class="desc" id="reason">当前设备未连接到可用网络或目标主机暂时不可达。网络恢复后点击重试，或切换至其它开物主机。</p>
+
+    <div class="meta-box">
+      <div class="meta-row">
+        <span class="meta-label">目标地址</span>
+        <span id="target-url">https://kaiwu.wujilabs.cn</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">静态缓存</span>
+        <span id="cache-stat">正在检测…</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" id="btn-retry">立即重新连接</button>
+      <div class="row-actions">
+        <button type="button" class="btn-secondary" id="btn-hosts">切换主机</button>
+        <button type="button" class="btn-secondary" id="btn-settings">原生设置</button>
+      </div>
+    </div>
+
+    <div class="footer">HarmonyOS NEXT · Kaiwu Shell v0.4.0</div>
+  </main>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search || '');
+      var themeParam = params.get('theme');
+      if (themeParam === 'dark' || themeParam === 'light') {
+        document.documentElement.setAttribute('data-theme', themeParam);
+      }
+
+      var targetUrl = params.get('url') || 'https://kaiwu.wujilabs.cn';
+      var reasonText = params.get('reason');
+      var targetEl = document.getElementById('target-url');
+      var reasonEl = document.getElementById('reason');
+      var netDot = document.getElementById('net-dot');
+      var netText = document.getElementById('net-text');
+      var cacheStat = document.getElementById('cache-stat');
+
+      if (targetEl) targetEl.textContent = targetUrl;
+      if (reasonEl && reasonText) reasonEl.textContent = reasonText;
+
+      function updateOnlineBadge() {
+        var online = typeof navigator !== 'undefined' && navigator.onLine;
+        if (netDot) {
+          if (online) netDot.classList.add('online');
+          else netDot.classList.remove('online');
+        }
+        if (netText) {
+          netText.textContent = online ? '网络已恢复' : '当前离线';
+        }
+      }
+
+      updateOnlineBadge();
+      window.addEventListener('online', function () {
+        updateOnlineBadge();
+        window.location.replace(targetUrl);
+      });
+      window.addEventListener('offline', updateOnlineBadge);
+
+      function formatBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 KB';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function refreshCacheStat() {
+        var bridge = window.__KAIWU_NATIVE__;
+        if (!bridge || typeof bridge.invoke !== 'function') {
+          if (cacheStat) cacheStat.textContent = '仅本地静态兜底';
+          return;
+        }
+        bridge.invoke('offlineCache.status', {}).then(function (stat) {
+          if (!cacheStat) return;
+          if (stat && typeof stat.fileCount === 'number') {
+            cacheStat.textContent = stat.fileCount + ' 项 · ' + formatBytes(stat.totalBytes || 0);
+          } else {
+            cacheStat.textContent = '已就绪';
+          }
+        }).catch(function () {
+          if (cacheStat) cacheStat.textContent = '离线可用';
+        });
+      }
+
+      refreshCacheStat();
+
+      var retryBtn = document.getElementById('btn-retry');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () {
+          var bridge = window.__KAIWU_NATIVE__;
+          if (bridge && typeof bridge.invoke === 'function') {
+            bridge.invoke('haptics.impact', { style: 'light' }).catch(function () {});
+          }
+          window.location.replace(targetUrl);
+        });
+      }
+
+      var hostsBtn = document.getElementById('btn-hosts');
+      if (hostsBtn) {
+        hostsBtn.addEventListener('click', function () {
+          var bridge = window.__KAIWU_NATIVE__;
+          if (bridge && typeof bridge.openConnectionSheet === 'function') {
+            bridge.openConnectionSheet();
+          }
+        });
+      }
+
+      var settingsBtn = document.getElementById('btn-settings');
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', function () {
+          var bridge = window.__KAIWU_NATIVE__;
+          if (bridge && typeof bridge.openSettings === 'function') {
+            bridge.openSettings();
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

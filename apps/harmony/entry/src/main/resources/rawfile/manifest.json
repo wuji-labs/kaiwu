@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "appName": "无极开物",
+  "bundleName": "com.wujilabs.kaiwu",
+  "version": "0.4.0",
+  "platform": "harmony",
+  "bridgeVersion": 2,
+  "fallbackPage": "offline-fallback.html",
+  "cachePolicy": {
+    "immutablePrefixes": [
+      "/assets/",
+      "/plugins/"
+    ],
+    "maxBytes": 83886080,
+    "maxEntries": 600
+  }
+}
