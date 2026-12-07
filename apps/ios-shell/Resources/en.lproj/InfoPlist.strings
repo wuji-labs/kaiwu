@@ -1,0 +1,8 @@
+/* English InfoPlist localization */
+"CFBundleDisplayName" = "Wuji Kaiwu";
+"CFBundleName" = "Wuji Kaiwu";
+"NSCameraUsageDescription" = "Used to scan Kaiwu sign-in or key-link QR codes, or capture photos to upload to your workspace.";
+"NSFaceIDUsageDescription" = "Used to authenticate sensitive approvals and access locally encrypted credentials with Face ID.";
+"NSMicrophoneUsageDescription" = "Used for voice input during your Wuji Kaiwu workspace conversations.";
+"NSPhotoLibraryUsageDescription" = "Used to choose photos and files from your library to upload to your Wuji Kaiwu workspace.";
+"NSPhotoLibraryAddUsageDescription" = "Used to save images and generated files from Wuji Kaiwu to your photo library.";

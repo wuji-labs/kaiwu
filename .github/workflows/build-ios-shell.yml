@@ -1,0 +1,100 @@
+name: BUILD — iOS Thin Shell (Kaiwu v0.4.0)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/ios-native-v2
+    paths:
+      - 'apps/ios-shell/**'
+      - '.github/workflows/build-ios-shell.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-shell-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build_ios_shell:
+    name: Build iOS v0.4.0 Thin Shell (Unsigned IPA)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+
+      - name: Inspect Xcode and install XcodeGen
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          swift --version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen --version
+
+      - name: Generate KaiwuIOS.xcodeproj from project.yml
+        run: |
+          set -euo pipefail
+          cd apps/ios-shell
+          xcodegen generate --spec project.yml
+          xcodebuild -list -project KaiwuIOS.xcodeproj
+
+      - name: Archive Kaiwu + ShareExtension + LiveActivityWidget (Release iphoneos unsigned)
+        run: |
+          set -euo pipefail
+          cd apps/ios-shell
+          xcodebuild \
+            -project KaiwuIOS.xcodeproj \
+            -scheme Kaiwu \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Kaiwu.xcarchive" \
+            archive \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            -allowProvisioningUpdates=NO
+
+      - name: Verify Mach-O, Extensions, Info.plist and Package Unsigned IPA
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/Kaiwu.xcarchive/Products/Applications/Kaiwu.app"
+          test -d "$APP_PATH"
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Info.plist")
+          BUILD_NUM=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Info.plist")
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
+          echo "BUNDLE_ID=$BUNDLE_ID VERSION=$VERSION BUILD=$BUILD_NUM"
+
+          echo "=== Main Binary Architecture ==="
+          lipo -info "$APP_PATH/Kaiwu"
+          echo "=== Embedded Extensions ==="
+          ls -la "$APP_PATH/PlugIns"
+          for ext in "$APP_PATH/PlugIns"/*.appex; do
+            echo "--- Extension: $(basename "$ext") ---"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$ext/Info.plist"
+            /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$ext/Info.plist"
+          done
+
+          STAGE="$RUNNER_TEMP/ipa-stage"
+          mkdir -p "$STAGE/Payload"
+          cp -R "$APP_PATH" "$STAGE/Payload/"
+          OUT_DIR="$RUNNER_TEMP/ios-artifacts"
+          mkdir -p "$OUT_DIR"
+          IPA_FILE="$OUT_DIR/kaiwu-${VERSION}-unsigned.ipa"
+          (cd "$STAGE" && zip -qry "$IPA_FILE" Payload)
+          ls -lh "$IPA_FILE"
+          shasum -a 256 "$IPA_FILE" | tee "$OUT_DIR/SHA256SUMS.txt"
+
+      - name: Upload Unsigned iOS IPA Artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kaiwu-ios-unsigned
+          path: ${{ runner.temp }}/ios-artifacts/*
+          retention-days: 30

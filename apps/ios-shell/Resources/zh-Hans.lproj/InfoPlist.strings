@@ -1,0 +1,8 @@
+/* Simplified Chinese InfoPlist localization */
+"CFBundleDisplayName" = "无极开物";
+"CFBundleName" = "无极开物";
+"NSCameraUsageDescription" = "用于扫描开物登录二维码、钥匙链接二维码及在工作台内拍摄并上传图片。";
+"NSFaceIDUsageDescription" = "用于通过面容 ID 保护敏感操作确认与本机加密凭据访问。";
+"NSMicrophoneUsageDescription" = "用于在无极开物工作台对话中进行语音输入。";
+"NSPhotoLibraryUsageDescription" = "用于在无极开物工作台对话中选择图片与文件进行上传。";
+"NSPhotoLibraryAddUsageDescription" = "用于将无极开物工作台生成的图片与文档保存至系统相册。";

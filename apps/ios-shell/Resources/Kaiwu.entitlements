@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:kaiwu.wujilabs.cn</string>
+	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.wujilabs.kaiwu</string>
+	</array>
+	<!--
+		APNs 推送环境声明：随正式分发 Provisioning Profile 开启 Push Notifications 能力后取消下方注释，
+		App Store / TestFlight 归档设为 production，本地真机调试设为 development。
+	<key>aps-environment</key>
+	<string>production</string>
+	-->
+</dict>
+</plist>
